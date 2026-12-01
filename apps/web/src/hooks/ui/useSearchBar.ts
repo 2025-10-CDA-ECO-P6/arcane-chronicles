@@ -2,7 +2,7 @@ import { flushSync } from 'react-dom';
 
 import type { KeyboardEvent, MouseEvent } from 'react';
 
-import { useDisclosure } from '@/hooks/useDisclosure';
+import { useDisclosure } from '@/hooks/ui/useDisclosure';
 
 export function useSearchBar(hasSearch: boolean) {
   const { isOpen, toggle, close, containerRef } = useDisclosure<HTMLElement>();

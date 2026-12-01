@@ -4,7 +4,7 @@ import type { ToggletipProps } from './Toggletip.types';
 
 import { Button } from '@/components/lib/Button/Button';
 
-import { useDisclosure } from '@/hooks/useDisclosure';
+import { useDisclosure } from '@/hooks/ui/useDisclosure';
 import styles from './Toggletip.module.scss';
 
 export function Toggletip({

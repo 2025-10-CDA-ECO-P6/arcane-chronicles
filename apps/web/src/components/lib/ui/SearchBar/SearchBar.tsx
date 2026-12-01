@@ -5,7 +5,7 @@ import type { SearchBarProps } from './SearchBar.types';
 import { Button } from '@/components/lib/Button/Button';
 import { Input } from '@/components/lib/form/Input/Input';
 
-import { useSearchBar } from '@/hooks/useSearchBar';
+import { useSearchBar } from '@/hooks/ui/useSearchBar';
 import { getOtherParams, getParam } from '@/lib/utils/searchParams';
 import styles from './SearchBar.module.scss';
 

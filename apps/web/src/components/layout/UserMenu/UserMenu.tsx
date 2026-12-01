@@ -10,7 +10,7 @@ import { Avatar } from '@/components/lib/ui/Avatar/Avatar';
 
 import { useArcane } from '@/context/ArcaneContext';
 import { useAuth } from '@/hooks/useAuth';
-import { useDisclosure } from '@/hooks/useDisclosure';
+import { useDisclosure } from '@/hooks/ui/useDisclosure';
 import styles from './UserMenu.module.scss';
 
 const ACCOUNT_LINKS = [
