@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { apiFetch, ApiError, toFormData } from './api';
+import { apiFetch, ApiError, toFormData } from './client';
 
 function mockFetch(status: number, body?: unknown) {
   const response =

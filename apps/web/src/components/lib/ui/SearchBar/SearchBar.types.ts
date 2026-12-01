@@ -1,4 +1,4 @@
-import type { SearchParams } from '@/lib/searchParams';
+import type { SearchParams } from '@/lib/utils/searchParams';
 
 export interface SearchBarProps {
   label: string;

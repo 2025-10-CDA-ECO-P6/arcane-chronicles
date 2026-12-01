@@ -3,13 +3,13 @@ import { useRouter } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useArcane } from '@/context/ArcaneContext';
-import { ApiError, apiFetch } from '@/lib/api';
+import { ApiError, apiFetch } from '@/lib/api/client';
 import { useAuth } from './useAuth';
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
 vi.mock('@/context/ArcaneContext', () => ({ useArcane: vi.fn() }));
-vi.mock('@/lib/api', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/api')>()),
+vi.mock('@/lib/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api/client')>()),
   apiFetch: { post: vi.fn() },
 }));
 

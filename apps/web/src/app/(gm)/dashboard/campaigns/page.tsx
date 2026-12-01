@@ -1,7 +1,7 @@
 import { CAMPAIGN_STATUSES } from '@arcane-chronicles/shared';
 
 import type { Metadata } from 'next';
-import type { SearchParams } from '@/lib/searchParams';
+import type { SearchParams } from '@/lib/utils/searchParams';
 
 import { PageHeader } from '@/components/lib/PageHeader/PageHeader';
 import { CampaignCard } from '@/components/campaign/CampaignCard/CampaignCard';
@@ -9,10 +9,10 @@ import { FilterToolbar } from '@/components/lib/toolbar/FilterToolbar/FilterTool
 import { SearchBar } from '@/components/lib/ui/SearchBar/SearchBar';
 
 import { CAMPAIGN_STATUS_DISPLAY } from '@/components/campaign/campaignStatus';
-import { requireCurrentUser } from '@/lib/auth';
-import { getMyCampaigns } from '@/lib/campaigns';
-import { matchesSearch } from '@/lib/search';
-import { getParam } from '@/lib/searchParams';
+import { requireCurrentUser } from '@/lib/data/auth';
+import { getMyCampaigns } from '@/lib/data/campaigns';
+import { matchesSearch } from '@/lib/utils/search';
+import { getParam } from '@/lib/utils/searchParams';
 import styles from './page.module.scss';
 
 export const metadata: Metadata = {

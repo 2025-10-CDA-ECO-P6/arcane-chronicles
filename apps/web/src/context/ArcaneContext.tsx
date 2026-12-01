@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { AuthUser } from '@/types/auth';
 import type { ArcaneContextValue, ArcaneProviderProps } from './ArcaneContext.types';
 
-import { sidebarCookie } from '@/lib/sidebar';
+import { sidebarCookie } from '@/lib/config/sidebar';
 
 const ArcaneContext = createContext<ArcaneContextValue | null>(null);
 

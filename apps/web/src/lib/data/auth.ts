@@ -3,8 +3,8 @@ import { cache } from 'react';
 
 import type { AuthUser } from '@/types/auth';
 
-import { ApiError } from '@/lib/api';
-import { getSessionToken, serverGet } from '@/lib/serverApi';
+import { ApiError } from '@/lib/api/client';
+import { getSessionToken, serverGet } from '@/lib/api/server';
 
 type Session =
   | { user: AuthUser; status: 'accepted' }

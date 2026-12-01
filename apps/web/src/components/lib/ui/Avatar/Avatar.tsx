@@ -3,7 +3,7 @@ import Image from 'next/image';
 import type { CSSProperties } from 'react';
 import type { AvatarProps } from './Avatar.types';
 
-import { getInitial } from '@/lib/format';
+import { getInitial } from '@/lib/utils/format';
 import styles from './Avatar.module.scss';
 
 export function Avatar({ name, src, size, shape = 'circle', className }: AvatarProps) {

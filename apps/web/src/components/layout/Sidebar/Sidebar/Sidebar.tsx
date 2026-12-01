@@ -7,7 +7,7 @@ import { SidebarLink } from '@/components/layout/Sidebar/SidebarLink/SidebarLink
 import { SidebarProfile } from '@/components/layout/Sidebar/SidebarProfile/SidebarProfile';
 import { SidebarSection } from '@/components/layout/Sidebar/SidebarSection/SidebarSection';
 
-import { getCampaignsToResume } from '@/lib/campaigns';
+import { getCampaignsToResume } from '@/lib/utils/campaigns';
 import styles from './Sidebar.module.scss';
 
 const RESUME_LIMIT = 3;

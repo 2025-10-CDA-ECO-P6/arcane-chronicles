@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { useArcane } from '@/context/ArcaneContext';
-import { ApiError, apiFetch } from '@/lib/api';
+import { ApiError, apiFetch } from '@/lib/api/client';
 import type { AuthField, AuthFieldErrors, AuthUser, RegisterValues } from '@/types/auth';
 
 const DEFAULT_REDIRECT = '/dashboard/campaigns';

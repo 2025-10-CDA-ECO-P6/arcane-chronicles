@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { ChangeEvent } from 'react';
 import type { FilterSelectProps } from './FilterSelect.types';
 
-import { buildUrl, getParam } from '@/lib/searchParams';
+import { buildUrl, getParam } from '@/lib/utils/searchParams';
 
 const withCount = (label: string, count?: number) =>
   count === undefined ? label : `${label} (${count})`;

@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch } from '@/lib/api/client';
 
 export const getSessionToken = async () => (await cookies()).get('token')?.value;
 

@@ -2,8 +2,8 @@ import { notFound } from 'next/navigation';
 
 import { PageHeader } from '@/components/lib/PageHeader/PageHeader';
 
-import { requireCurrentUser } from '@/lib/auth';
-import { getCampaign } from '@/lib/campaigns';
+import { requireCurrentUser } from '@/lib/data/auth';
+import { getCampaign } from '@/lib/data/campaigns';
 import campaignDefaultImage from '@/assets/images/background-campagne-desktop.webp';
 
 interface CampaignPageProps {

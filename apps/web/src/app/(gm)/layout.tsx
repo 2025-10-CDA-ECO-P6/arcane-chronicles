@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { Sidebar } from '@/components/layout/Sidebar/Sidebar/Sidebar';
 import { SidebarShell } from '@/components/layout/Sidebar/SidebarShell/SidebarShell';
 
-import { getCurrentUser } from '@/lib/auth';
-import { getMyCampaigns } from '@/lib/campaigns';
+import { getCurrentUser } from '@/lib/data/auth';
+import { getMyCampaigns } from '@/lib/data/campaigns';
 import styles from './layout.module.scss';
 
 export default async function GmLayout({ children }: { children: ReactNode }) {
