@@ -1,8 +1,9 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-const GM_ROUTES = ['/dashboard'];
-const GUEST_ONLY_ROUTES = ['/login', '/register'];
-const DEFAULT_GM_ROUTE = '/dashboard/campaigns';
+import { ROUTES } from '@/config/routes';
+
+const GM_ROUTES = [ROUTES.gmSpace];
+const GUEST_ONLY_ROUTES = [ROUTES.login, ROUTES.register];
 
 const matchesRoute = (path: string, routes: string[]) =>
   routes.some((route) => path === route || path.startsWith(`${route}/`));
@@ -26,13 +27,13 @@ export function proxy(request: NextRequest) {
   const isAuthenticated = hasValidToken(token);
 
   if (matchesRoute(pathname, GM_ROUTES) && !isAuthenticated) {
-    const loginUrl = new URL('/login', request.nextUrl);
+    const loginUrl = new URL(ROUTES.login, request.nextUrl);
     loginUrl.searchParams.set('redirect', `${pathname}${search}`);
     return NextResponse.redirect(loginUrl);
   }
 
   if (matchesRoute(pathname, GUEST_ONLY_ROUTES) && isAuthenticated) {
-    return NextResponse.redirect(new URL(DEFAULT_GM_ROUTE, request.nextUrl));
+    return NextResponse.redirect(new URL(ROUTES.campaigns, request.nextUrl));
   }
 
   return NextResponse.next();

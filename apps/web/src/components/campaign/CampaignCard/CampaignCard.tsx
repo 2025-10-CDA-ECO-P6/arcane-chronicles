@@ -10,7 +10,8 @@ import { FitText } from '@/components/lib/ui/FitText/FitText';
 import { Tag } from '@/components/lib/ui/Tag/Tag';
 
 import { CAMPAIGN_STATUS_DISPLAY } from '@/components/campaign/campaignStatus';
-import { formatDate } from '@/lib/format';
+import { formatDate } from '@/utils/format';
+import { ROUTES } from '@/config/routes';
 import campaignDefaultImage from '@/assets/images/background-campagne-desktop.webp';
 import styles from './CampaignCard.module.scss';
 
@@ -27,7 +28,7 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
 
   return (
     <li className={classes}>
-      <Link href={`/dashboard/campaigns/${campaign.id}`} className={styles.campaign_card__link}>
+      <Link href={ROUTES.campaign(campaign.id)} className={styles.campaign_card__link}>
         <div className={styles.campaign_card__header}>
           <Image
             className={styles.campaign_card__header__image}

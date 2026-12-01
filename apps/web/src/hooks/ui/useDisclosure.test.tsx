@@ -20,6 +20,12 @@ describe('useDisclosure', () => {
     expect(result.current.isOpen).toBe(false);
   });
 
+  it('can start open', () => {
+    const { result } = renderHook(() => useDisclosure(true));
+
+    expect(result.current.isOpen).toBe(true);
+  });
+
   it('closes with Escape only', () => {
     const { result } = renderHook(() => useDisclosure());
     act(() => result.current.toggle());

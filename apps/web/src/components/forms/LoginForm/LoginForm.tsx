@@ -8,19 +8,20 @@ import type { LoginFormProps } from './LoginForm.types';
 import { Button } from '@/components/lib/Button/Button';
 import { Input } from '@/components/lib/form/Input/Input';
 
-import { useAuth } from '@/hooks/useAuth';
+import { useLogin } from '@/hooks/auth/useLogin';
 import styles from './LoginForm.module.scss';
 
 export function LoginForm({ redirectTo }: LoginFormProps) {
   const {
     login,
+    isLoading,
     error,
     fieldErrors,
     clearFieldError,
     hasInvalidCredentials,
     isLocked,
     lockedMinutes,
-  } = useAuth();
+  } = useLogin();
   const [values, setValues] = useState<LoginInput>({ email: '', password: '' });
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -77,6 +78,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         buttonText="Se connecter"
         size="md"
         disabled={isLocked}
+        isLoading={isLoading}
       />
     </form>
   );

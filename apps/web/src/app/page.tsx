@@ -1,7 +1,7 @@
 import { LogoutButton } from '@/components/auth/LogoutButton/LogoutButton';
 import { HeroBanner } from '@/components/lib/HeroBanner/HeroBanner';
 
-import { getCurrentUser } from '@/lib/auth';
+import { getCurrentUser } from '@/data/auth';
 
 export default async function HomePage() {
   const user = await getCurrentUser();

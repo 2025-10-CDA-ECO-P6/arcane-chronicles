@@ -9,10 +9,10 @@ Les fichiers sont rangés **par type** : les variables d'un côté, les fonction
 | Dossier ou fichier | Contenu |
 |---|---|
 | `globals.scss` | Point d'entrée, importé par `app/layout.tsx` : charge les couleurs et toutes les classes globales une fois, et pose `*`, `html` et `body` |
-| `variables/` | **Uniquement des variables** : couleurs (variables CSS), breakpoints, espacements, arrondis, typographie, ombres, noms des icônes, réglages des boutons, des boîtes, du conteneur, dégradés des images |
+| `variables/` | **Uniquement des variables** : couleurs (variables CSS), breakpoints, espacements, arrondis, typographie, ombres, noms des icônes, réglages des boutons, des boîtes, du conteneur, échelle des `z-index`, dégradés des images |
 | `functions/` | **Uniquement des fonctions** : `_global-functions.scss` (`with-alpha()`, `fluid()`, `glow()`), `_layout-functions.scss` (`breakpoint()`), `_overlay-functions.scss` (`fade()`, `fade-edges()`) |
 | `mixins/` | **Uniquement des mixins** : `_global-mixin.scss` (`visually-hidden`, `truncate`) puis un fichier par élément (`_icons-mixin.scss`, `_effects-mixin.scss`, `_buttons-mixin.scss`, `_links-mixin.scss`, `_form-mixin.scss`, `_box-mixin.scss`, `_layout-mixin.scss`, `_overlay-mixin.scss`, `_separator-mixin.scss`, `_typography-mixin.scss`) |
-| `animations/` | **Uniquement des mixins d'animation** : chacun écrit une `@keyframes` (`_glow-animation.scss`, `_slide-animation.scss`, `_smoke-animation.scss`), voir [Animations](#animations) |
+| `animations/` | **Uniquement des mixins d'animation** : chacun écrit une `@keyframes` (`_fade-animation.scss`, `_glow-animation.scss`, `_slide-animation.scss`, `_smoke-animation.scss`, `_spin-animation.scss`), voir [Animations](#animations) |
 | `base/` | **Classes et styles globaux** : `_reset.scss`, `_typography.scss` (balises, `.text-as--h1` à `h6`), `_layout.scss` (`.main-content`), `_utilities.scss` (`.sr-only`, `.truncate`) |
 | `base/lib/` | Classes des éléments d'interface : `_icons.scss`, `_buttons.scss`, `_links.scss`, `_form.scss`, `_box.scss`, `_overlay.scss` (et les éléments à venir) |
 
@@ -30,7 +30,7 @@ Dans un `.module.scss`, on importe ce dont on a besoin :
 
 ## Polices
 
-Cinzel et Inter sont des **polices variables** (`apps/web/src/assets/fonts/Cinzel-Variable.ttf` et `Inter-Variable.ttf`) : un seul fichier par police couvre toutes les graisses. Crimson Text n'est disponible qu'en Regular (`CrimsonText-Regular.ttf`) : un gras ou un italique serait simulé par le navigateur, il faut ajouter les fichiers correspondants si les maquettes en utilisent. Toutes sont chargées localement avec `next/font/local` (`apps/web/src/lib/fonts.ts`), sans appel à un service externe, et exposées en variables CSS : `--font-cinzel`, `--font-inter`, `--font-crimson-text`. Le fichier Figma définit aussi un style de texte **Body** dans la bibliothèque d'équipe.
+Cinzel et Inter sont des **polices variables** (`apps/web/src/assets/fonts/Cinzel-Variable.ttf` et `Inter-Variable.ttf`) : un seul fichier par police couvre toutes les graisses. Crimson Text n'est disponible qu'en Regular (`CrimsonText-Regular.ttf`) : un gras ou un italique serait simulé par le navigateur, il faut ajouter les fichiers correspondants si les maquettes en utilisent. Toutes sont chargées localement avec `next/font/local` (`apps/web/src/config/fonts.ts`), sans appel à un service externe, et exposées en variables CSS : `--font-cinzel`, `--font-inter`, `--font-crimson-text`. Le fichier Figma définit aussi un style de texte **Body** dans la bibliothèque d'équipe.
 
 ## Unités
 
@@ -100,6 +100,7 @@ Toutes les valeurs de la charte sont dans `apps/web/src/styles/variables/`, en *
 | `_buttons.scss` | Couleurs et tailles des boutons (`$button-color-values`, `$button-size-values`), taille par défaut, taille des icônes |
 | `_box.scss` | Couleurs de halo et de bordure des boîtes (`$box-glow-values`) |
 | `_layout.scss` | Largeur maximale et marges du conteneur de page |
+| `_z-index.scss` | Échelle des `z-index` des éléments posés au-dessus de la page (`$z-index-*`) |
 | `_gradients.scss` | Dégradés nommés posés sur les images (`$gradient-*`, `$overlay-gradients`) |
 | `_index.scss` | Regroupe tous les fichiers sauf `_colors.scss` |
 
@@ -259,6 +260,17 @@ Le terme du milieu combine rem et vw (`2.637rem + 1.502vw`) : la partie en rem s
 | `$shadow-separator` | Lignes de séparation |
 | `$backdrop-blur-sm` / `$backdrop-blur-md` | Flou derrière les modales et overlays (2px et 5,5px dans Figma) |
 
+### Superposition (`z-index`)
+
+Les éléments posés au-dessus de toute la page prennent leur `z-index` dans une échelle commune (`variables/_z-index.scss`), pour que leur ordre soit écrit à un seul endroit.
+
+| Variable | Valeur | Élément |
+|---|---|---|
+| `$z-index-header` | `1000` | Header du site (collant) |
+| `$z-index-overlay` | `1100` | Écran de chargement, au-dessus du header et de la sidebar |
+
+Les petites valeurs locales (`1`, `2`, `10`) restent dans les composants : elles ordonnent des éléments à l'intérieur d'un même composant (contenu au-dessus d'un dégradé, bulle au-dessus de son bouton) et ne se comparent pas avec l'échelle.
+
 ---
 
 ## Animations
@@ -269,10 +281,13 @@ Ce sont des **mixins qui écrivent une `@keyframes`**, et non des `@keyframes` g
 
 | Mixin | `@keyframes` créée | Effet | Paramètres |
 |---|---|---|---|
+| `fade-in-animation` | `fade-in` | apparition en fondu | — |
+| `fade-pulse-animation($min-opacity)` | `fade-pulse` | opacité qui varie, à jouer en boucle (`infinite alternate`) | `$min-opacity` (`0.2` par défaut) |
 | `glow-appear-animation($glow-color, $start-scale)` | `glow-appear` | apparition en fondu, avec un halo et un grossissement | `$glow-color` (`var(--secondary-color)` par défaut, `null` pour ne pas mettre de halo), `$start-scale` (`0.4` par défaut, `null` pour ne pas grossir) |
 | `glow-pulse-animation($color)` | `glow-pulse` | halo qui pulse, à jouer en boucle (`infinite alternate`) | `$color` (`var(--secondary-color)` par défaut) |
 | `smoke-reveal-animation($size)` | `smoke-reveal` | l'élément apparaît à travers des volutes de fumée (masque CSS animé) | `$size` : `large` (par défaut, éléments larges comme le header) ou `small` (éléments étroits comme un logo) ; une autre valeur fait échouer la compilation |
 | `slide-down-animation` | `slide-down` | l'élément glisse depuis le haut | — |
+| `spin-animation` | `spin` | rotation d'un tour complet, à jouer en boucle (`linear infinite`) | — |
 
 ```scss
 @use '@/styles/animations' as *;
@@ -297,7 +312,7 @@ Chaque module coupe ses animations quand l'utilisateur demande moins d'animation
 | Fichiers | `apps/web/src/assets/fonts/icons/Arcane-chronicle.woff` (web), `.ttf` et `.otf` |
 | Source IcoMoon | `apps/web/src/assets/fonts/icons/arcane-chronicles.icomoon.json` : projet complet, à réimporter dans IcoMoon pour ajouter ou modifier des icônes |
 | Nombre d'icônes | 84 glyphes, codes Unicode privés `U+F000` à `U+F053` |
-| Chargement | `next/font/local` (`apps/web/src/lib/fonts.ts`), variable CSS `--font-icons` utilisée par le mixin et les classes, `display: block` pour ne jamais afficher de caractère de repli |
+| Chargement | `next/font/local` (`apps/web/src/config/fonts.ts`), variable CSS `--font-icons` utilisée par le mixin et les classes, `display: block` pour ne jamais afficher de caractère de repli |
 | Noms | ceux d'IcoMoon sans le préfixe du jeu d'origine (`game-icons_open-chest` → `open-chest`), sauf en cas de doublon (`icon-park-outline-close`, `material-symbols-light-close`) |
 | Taille et couleur | l'icône prend la couleur (`color`) et la taille (`font-size`) du texte, donc les variables de couleur de la charte |
 | Accessibilité | le contenu d'un `::before` peut être lu par les lecteurs d'écran : le mixin écrit `content: "…" / ""` (texte alternatif vide) pour que l'icône soit ignorée ; sur une balise dédiée, ajouter aussi `aria-hidden="true"` ; une icône porteuse de sens (bouton sans texte, statut) doit avoir son équivalent textuel : texte dans un `<span class="sr-only">` (classe globale, ou mixin `visually-hidden` dans un `.module.scss`), lu par les lecteurs d'écran mais invisible à l'écran |
@@ -397,7 +412,7 @@ Les deux utilisent les mêmes briques : un bouton fait avec les classes ou avec 
 
 **Taille des icônes** : une icône a des marges intégrées et des traits fins, à taille égale elle paraît plus petite que le texte. Dans un bouton, elle fait donc 2px de plus que le texte (`calc(1em + 0.2rem)`) : 14px pour 12px de texte, 18px pour 16px. `1em` suit la taille fluide du texte, l'icône grandit donc avec lui, toujours avec le même écart. La règle s'applique à toutes les façons d'ajouter une icône (mixin, classe `icon--{nom}` sur le bouton, `<span class="icon">` dans le bouton). Valeur dans `$button-icon-size` (`_buttons-mixin.scss`).
 
-Le bouton gère aussi les états absents des maquettes : `:focus-visible` (contour visible pour la navigation au clavier), `:disabled` (semi-transparent, sans effet au survol), et supprime l'animation si l'utilisateur a demandé de réduire les animations dans son système (`prefers-reduced-motion`).
+Le bouton gère aussi les états absents des maquettes : `:focus-visible` (contour visible pour la navigation au clavier), `:disabled` (semi-transparent, sans effet au survol), le chargement (prop `isLoading` du composant React `Button` : bouton désactivé, `aria-busy="true"` et petit arc qui tourne devant le texte, voir [Chargement](#chargement-loader)), et supprime l'animation si l'utilisateur a demandé de réduire les animations dans son système (`prefers-reduced-motion`).
 
 ### Classes préconstruites
 
@@ -594,7 +609,7 @@ L'état d'erreur passe par l'attribut `aria-invalid` et non par une classe : il 
 - **une barre de progression** (composant [`ProgressBar`](#barre-de-progression)) : sa longueur suit le nombre de règles respectées sur 5 ; elle est `--hostile-color` tant qu'il en manque une et passe en `--primary-color` quand le mot de passe est valable. Elle n'a pas de `label` : elle est donc masquée aux lecteurs d'écran, qui ont le résumé décrit plus bas ;
 - **un bouton rond avec une icône** (`question-light` en attendant une icône « info » dans la police d'icônes) qui ouvre une petite bulle au-dessus du bouton avec les règles : `✓` en `--primary-color` si la règle est respectée, `✗` en `--hostile-color` sinon. L'état est aussi écrit pour les lecteurs d'écran (« respectée », « non respectée ») : la couleur seule ne suffit pas (WCAG 1.4.1). Le bouton porte `aria-expanded` et `aria-controls` ; la bulle se ferme avec Échap ou un clic ailleurs.
 
-Les règles et leurs libellés sont dans `apps/web/src/lib/passwordRules.ts` (`checkPasswordRules(password)` renvoie chaque règle avec `isMet`). Elles s'appuient sur les constantes de `packages/shared` (`PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH`, `PASSWORD_PATTERNS`) : ce sont les mêmes que celles du schéma Zod vérifié par l'API, il n'y a qu'un endroit à modifier.
+Les règles et leurs libellés sont dans `apps/web/src/utils/passwordRules.ts` (`checkPasswordRules(password)` renvoie chaque règle avec `isMet`). Elles s'appuient sur les constantes de `packages/shared` (`PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH`, `PASSWORD_PATTERNS`) : ce sont les mêmes que celles du schéma Zod vérifié par l'API, il n'y a qu'un endroit à modifier.
 
 La bulle est un composant [`Toggletip`](#bulle-dinformation-toggletip), ouvert vers le haut (`placement="top"`) pour ne pas recouvrir le bouton d'envoi.
 
@@ -694,6 +709,24 @@ Le bouton porte `aria-expanded` et `aria-controls` ; la bulle se ferme avec Éch
 
 Toute la logique (état ouvert, clic en dehors, Échap, identifiant qui relie le bouton à la bulle) vient du hook `useDisclosure` (`apps/web/src/hooks/`). Un contenu qui s'ouvre avec un autre balisage (menu, filtres…) utilise directement ce hook : il donne `isOpen`, `toggle`, `close`, `closeOnEscape` (à brancher sur `onKeyDown`), une `containerRef` (un clic en dehors de ce conteneur ferme le contenu) et un `panelId` unique pour `aria-controls`. Ni l'un ni l'autre ne gère une modale (piège du focus, reste de la page inerte) : pour cela, utiliser la balise `<dialog>` ouverte avec `showModal()`.
 
+## Chargement (`Loader`)
+
+Composant React `Loader` (`apps/web/src/components/lib/ui/Loader/`), avec deux variantes (prop `variant`).
+
+| Variante | Rendu | Usage |
+|---|---|---|
+| `overlay` (par défaut) | Plein écran (`position: fixed`, `$z-index-overlay`), fond `--overlay-color` flouté. Au centre, l'emblème du logo, qui pulse avec un halo cyan (`glow-pulse`), entouré de deux anneaux en SVG qui tournent en sens inverse : 36 graduations à l'extérieur (une sur trois plus longue, moitié orange, moitié cyan, comme les deux moitiés du logo) et deux arcs à l'intérieur. Dessous, « Chargement » en Cinzel doré, dont l'opacité pulse (`fade-pulse`) | `loading.tsx` de l'espace MJ |
+| `inline` | Petit arc de la couleur du texte (`currentcolor`), de la taille du texte (`1em`) | Dans un bouton (`<Button isLoading />`) |
+
+- **Apparition retardée** : l'overlay apparaît en fondu après 300 ms (`animation: fade-in 0.25s ease-out 0.3s both`). Un chargement plus court n'affiche rien, ce qui évite un flash. `both` garde l'overlay invisible pendant ce délai.
+- **Accessibilité** : l'overlay porte `role="status"`, les lecteurs d'écran annoncent « Chargement ». Les anneaux et l'emblème (`alt=""`) sont décoratifs et cachés aux lecteurs d'écran. La variante `inline` est cachée (`aria-hidden`) : c'est le bouton qui porte l'état, avec `aria-busy`.
+- **Mouvement réduit** (`prefers-reduced-motion`) : les anneaux, l'emblème et le texte ne bougent plus ; l'arc du bouton devient un cercle complet, légèrement transparent.
+
+```tsx
+<Loader />
+<Button color="primary" filled buttonText="Se connecter" isLoading={isLoading} />
+```
+
 ## Barre de progression
 
 Composant React `ProgressBar` (`apps/web/src/components/lib/ui/progress-bar/ProgressBar/`), pour toute progression : règles d'un mot de passe, chapitres joués, points de vie…
@@ -783,7 +816,7 @@ Composant React `FilterBadge` (`apps/web/src/components/lib/ui/FilterBadge/`) : 
 | Prop | Rôle |
 |---|---|
 | `label` | texte du badge |
-| `href` | adresse filtrée, construite avec `buildUrl` (`lib/searchParams.ts`) |
+| `href` | adresse filtrée, construite avec `buildUrl` (`utils/searchParams.ts`) |
 | `count` | nombre d'éléments correspondant au filtre, affiché après le texte (facultatif) |
 | `isActive` | filtre en cours : badge rempli de `--primary-color`, et `aria-current="true"` pour les lecteurs d'écran |
 | `className` | classe ajoutée |
@@ -809,7 +842,7 @@ Composant React `FilterToolbar` (`apps/web/src/components/lib/toolbar/FilterTool
 | `children` | contenu placé à côté des badges, hors de la `<nav>` (par exemple `SearchBar`) |
 | `className` | classe ajoutée |
 
-`buildUrl(pathname, params, changes)` garde les autres paramètres de l'adresse et ne change que ceux de `changes` (une valeur `undefined` ou vide retire le paramètre). Un filtre et une recherche se cumulent donc : cliquer « En cours » après avoir cherché « dragon » donne `?search=dragon&status=IN_PROGRESS`. Une valeur inconnue dans l'adresse est ignorée : « Toutes » reste actif.
+`buildUrl(pathname, query)` construit l'adresse avec **seulement** les paramètres de `query` (une valeur `undefined` ou vide est laissée de côté). Un filtre et une recherche ne se cumulent donc pas : cliquer « En cours » après avoir cherché « dragon » donne `?status=IN_PROGRESS`, et chercher « dragon » avec le filtre « En cours » donne `?search=dragon`. « Toutes » ramène à l'adresse sans paramètre. Une valeur inconnue dans l'adresse est ignorée : « Toutes » reste actif.
 
 ```tsx
 <FilterToolbar
@@ -823,11 +856,13 @@ Composant React `FilterToolbar` (`apps/web/src/components/lib/toolbar/FilterTool
 </FilterToolbar>
 ```
 
-Sur le tableau de bord, les nombres suivent la recherche : avec « dragon » cherché, « En cours » compte les campagnes en cours qui contiennent « dragon », et « Toutes » toutes celles qui le contiennent.
+Sur le tableau de bord, les nombres sont les totaux par statut, calculés sur toutes les campagnes du MJ : puisqu'un badge efface la recherche, il annonce ce qu'il affichera.
+
+**Pendant la navigation**, chaque contrôle (badge, liste, recherche) passe par le hook `useNavigationLoader` (`hooks/ui/`), qui appelle `router.push` dans une transition React (`useTransition`) et renvoie `isPending`. Le composant `NavigationLoader` affiche alors l'écran de chargement (voir [Chargement](#chargement-loader)) dans un portail (`createPortal` vers `<body>`) : posé dans la toolbar, l'overlay serait sinon limité par le `z-index` et le `transform` du bandeau de page. Sans ce mécanisme, Next garde l'ancienne liste à l'écran pendant une navigation sur la même page, sans aucun signe. Le badge garde son `<Link>` (Ctrl+clic, fonctionnement sans JavaScript) et passe par le hook avec `onNavigate`. `NavigationLoader` est placé à côté du lien et non dedans : les événements d'un portail remontent aux parents React, un clic sur l'overlay relancerait le lien.
 
 ### Filtre en liste déroulante (`FilterSelect`)
 
-Composant React `FilterSelect` (`apps/web/src/components/lib/ui/FilterSelect/`), affiché par `FilterToolbar` sur mobile : un `<select>` dans le conteneur `.form-select` (voir [Liste déroulante](#liste-déroulante-select)), avec `aria-label`. Chaque option affiche son nombre entre parenthèses, par exemple « En cours (2) ». Choisir une option change l'adresse aussitôt, sans bouton à valider : c'est un composant client (`'use client'`) qui appelle `router.push(buildUrl(…), { scroll: false })`. « Toutes » retire le paramètre ; une valeur inconnue dans l'adresse sélectionne « Toutes ». Ses props sont celles de `FilterToolbar`, sans `children`.
+Composant React `FilterSelect` (`apps/web/src/components/lib/ui/FilterSelect/`), affiché par `FilterToolbar` sur mobile : un `<select>` dans le conteneur `.form-select` (voir [Liste déroulante](#liste-déroulante-select)), avec `aria-label`. Chaque option affiche son nombre entre parenthèses, par exemple « En cours (2) ». Choisir une option change l'adresse aussitôt, sans bouton à valider : c'est un composant client (`'use client'`) qui appelle `navigate(buildUrl(…), { scroll: false })` du hook `useNavigationLoader`, avec l'écran de chargement pendant l'attente. « Toutes » retire le paramètre ; une valeur inconnue dans l'adresse sélectionne « Toutes ». Ses props sont celles de `FilterToolbar`, sans `children`.
 
 ## Barre de recherche (`SearchBar`)
 
@@ -841,11 +876,13 @@ Composant React `SearchBar` (`apps/web/src/components/lib/ui/SearchBar/`) : un c
 | `placeholder` | texte indicatif du champ (facultatif) |
 | `className` | classe ajoutée |
 
-C'est un formulaire en `GET` envoyé à `pathname` : à la validation, le navigateur construit lui-même `?search=…`. Les autres paramètres de l'adresse (le filtre de statut) sont recopiés dans des champs cachés, pour ne pas être perdus. Le champ affiche la recherche en cours.
+C'est un formulaire en `GET` envoyé à `pathname`. Avec JavaScript, `onSubmit` annule l'envoi du navigateur (`preventDefault`) et navigue côté client avec `useNavigationLoader` : la page n'est pas rechargée et l'écran de chargement s'affiche pendant l'attente. Sans JavaScript, l'attribut `action` sert de solution de secours : le navigateur envoie le formulaire et recharge la page. La recherche ne garde pas le filtre de statut (voir [Barre de filtres](#barre-de-filtres-filtertoolbar)), et une recherche vide retire le paramètre. Le champ affiche la recherche en cours. C'est un champ contrôlé (valeur dans un état React), resynchronisé avec l'adresse quand la recherche de l'URL change : il se vide quand un badge efface la recherche, sans être recréé, ce qui garde le focus après une recherche. La synchronisation se fait pendant le rendu, en gardant la recherche précédente dans un état (motif « ajuster un état quand une prop change » de la documentation de React), et non dans un `useEffect`, qui afficherait d'abord l'ancienne valeur.
 
-Quand la place manque, seul le bouton rond est affiché. Le repliement dépend de la largeur de la toolbar et non de celle de l'écran : `@container (max-width: 66rem)`, `FilterToolbar` étant un conteneur. Il s'applique aussi dans tous les cas sur mobile (`until(m)`, sous 768px), et sur desktop quand la sidebar ouverte réduit la place. Les deux conditions incluent le même mixin local `_collapsed`, pour ne pas recopier le bloc (le CSS ne sait pas écrire « `@container` ou `@media` » en une seule condition). La taille du bouton, elle, dépend de l'écran (variable `--search-button-size`) : 3,2rem sans bordure sur desktop, 3,6rem avec une bordure sur mobile (`until(m)`), plus confortable au doigt. Fermé, le champ a la taille du bouton et se cache derrière lui ; au premier clic, il s'allonge vers la gauche depuis le bouton jusqu'à couvrir toute la largeur de son conteneur (`100cqi` : `FilterToolbar` est un conteneur, `container-type: inline-size`) et reçoit le focus. Pendant qu'il est ouvert, la barre porte `data-open` : `FilterToolbar` s'en sert (`:has([data-open])`) pour cacher le select dès l'ouverture (et ne le réafficher qu'une fois la pilule rétractée) : sinon ses angles dépasseraient autour de l'extrémité arrondie de la pilule pendant qu'elle glisse. Une fois ouvert, un clic sur la loupe ou Entrée lance la recherche. Échap le referme et rend le focus au bouton, tout comme un clic en dehors. Cette logique est dans le hook `useSearchBar` (`apps/web/src/hooks/`), construit sur `useDisclosure`. Le champ reste ouvert tant qu'une recherche est active. Fermé, il est en `visibility: hidden` : on ne peut pas y arriver avec Tab. À partir de 768px, la barre est toujours complète ; le premier clic sur la loupe, champ vide, place le focus dans le champ. Ce comportement demande du JavaScript : le composant est un composant client (`'use client'`).
+**Effacer la recherche** : avec une recherche active, une croix (`Effacer la recherche`) apparaît entre le champ et la loupe. Elle ramène à toutes les campagnes (adresse sans paramètre) et referme la barre. La croix native des champs `type="search"` est masquée, pour ne pas en afficher deux.
 
-La page compare la recherche au titre et à la description avec `matchesSearch` (`lib/search.ts`), qui ignore les majuscules, les accents et le style d'apostrophe : « l'ile » trouve « L’Île ».
+Quand la place manque, seul le bouton rond est affiché. Le repliement dépend de la largeur de la toolbar et non de celle de l'écran : `@container (max-width: 66rem)`, `FilterToolbar` étant un conteneur. Il s'applique aussi dans tous les cas sur mobile (`until(m)`, sous 768px), et sur desktop quand la sidebar ouverte réduit la place. Les deux conditions incluent le même mixin local `_collapsed`, pour ne pas recopier le bloc (le CSS ne sait pas écrire « `@container` ou `@media` » en une seule condition). La taille du bouton, elle, dépend de l'écran (variable `--search-button-size`) : 3,2rem sans bordure sur desktop, 3,6rem avec une bordure sur mobile (`until(m)`), plus confortable au doigt. Fermé, le champ a la taille du bouton et se cache derrière lui ; au premier clic, il s'allonge vers la gauche depuis le bouton jusqu'à couvrir toute la largeur de son conteneur (`100cqi` : `FilterToolbar` est un conteneur, `container-type: inline-size`) et reçoit le focus. Pendant qu'il est ouvert, la barre porte `data-open` : `FilterToolbar` s'en sert (`:has([data-open])`) pour cacher le select dès l'ouverture (et ne le réafficher qu'une fois la pilule rétractée) : sinon ses angles dépasseraient autour de l'extrémité arrondie de la pilule pendant qu'elle glisse. Une fois ouvert, un clic sur la loupe ou Entrée lance la recherche. Échap le referme et rend le focus au bouton, tout comme un clic en dehors, même avec une recherche active : on n'est jamais bloqué sur la barre ouverte. Cette logique est dans le hook `useSearchBar` (`apps/web/src/hooks/ui/`), construit sur `useDisclosure`. Au chargement d'une page qui a une recherche active, la barre est ouverte (`useDisclosure(true)`), pour montrer ce qui est cherché. Fermée avec une recherche active (classe `search-bar--active`), la loupe est remplie, pour signaler que la liste est filtrée. Fermé, il est en `visibility: hidden` : on ne peut pas y arriver avec Tab. Pour savoir si la barre est repliable, le hook lit au moment du clic la variable CSS `--search-bar-collapsible`, posée à `1` par le mixin `_collapsed` : c'est le CSS seul qui décide (media query et container query), sans recopier ses seuils en TypeScript. Une container query n'a d'ailleurs pas d'équivalent en JavaScript. Repliable et fermée, le premier clic sur la loupe ouvre le champ sans chercher. Non repliable (barre toujours complète), un clic sur la loupe ou Entrée lance la recherche tout de suite ; un champ vide ramène à toutes les campagnes. Ce comportement demande du JavaScript : le composant est un composant client (`'use client'`).
+
+La page compare la recherche au titre et à la description avec `matchesSearch` (`utils/search.ts`), qui ignore les majuscules, les accents et le style d'apostrophe : « l'ile » trouve « L’Île ».
 
 ```tsx
 <SearchBar
@@ -908,6 +945,7 @@ Composants dans `apps/web/src/components/layout/Sidebar/`, affichés par le layo
 | Composant | Contenu |
 |---|---|
 | `SidebarShell` (client) | La coque `<aside id="gm-sidebar" aria-label="Menu de l’espace MJ">` : position, largeur, animation d'ouverture |
+| `GmSidebar` (serveur) | Charge le MJ et ses campagnes avec le DAL, puis affiche la coque et la sidebar ; rien sans utilisateur. Le layout l'entoure d'un `<Suspense>` (voir [architecture §5](architecture.md)) |
 | `Sidebar` | Assemble le profil et les sections |
 | `SidebarProfile` | Avatar du MJ (composant `Avatar`, 74px, coins arrondis), nom en Cinzel souligné d'un trait (mixin `separator`), « Campagnes : N » et « En cours : N » |
 | `SidebarSection` | `<section>` nommée par son titre `h2` (Cinzel, orange, petites capitales), séparée de la précédente par un trait (mixin `separator`) |
@@ -1073,7 +1111,7 @@ Le `<body>` porte une classe qui dépend de la page affichée. Elle sert à donn
 
 Les segments de l'adresse sont joints par des tirets, puis suivis de `-index`. Un segment qui est un paramètre de la route (un identifiant, un slug) devient `details` : `/campaigns/42` et `/campaigns/7` sont la même page avec d'autres données, elles ont donc la même classe.
 
-La classe est calculée par `getPageClassName(pathname, params)` (`apps/web/src/lib/pageClassName.ts`) et posée par le composant client `PageBody`, qui rend le `<body>` dans `app/layout.tsx`. Il lit l'adresse avec `usePathname()` et `useParams()` : la classe est donc déjà dans le HTML rendu par le serveur (pas de saut à l'affichage) et se met à jour à chaque navigation, alors que le layout racine, lui, n'est pas rendu à nouveau.
+La classe est calculée par `getPageClassName(pathname, params)` (`apps/web/src/utils/pageClassName.ts`) et posée par le composant client `PageBody`, qui rend le `<body>` dans `app/layout.tsx`. Il lit l'adresse avec `usePathname()` et `useParams()` : la classe est donc déjà dans le HTML rendu par le serveur (pas de saut à l'affichage) et se met à jour à chaque navigation, alors que le layout racine, lui, n'est pas rendu à nouveau.
 
 Dans un `.module.scss`, la classe se cible avec `:global()`, puisqu'elle n'appartient à aucun module :
 

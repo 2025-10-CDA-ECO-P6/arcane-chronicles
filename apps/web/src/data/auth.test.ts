@@ -2,9 +2,9 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiFetch } from '@/lib/api';
+import { ApiError, apiFetch } from '@/api/client';
 
-import { getCurrentUser, requireCurrentUser } from './auth';
+import { getCurrentUser, verifySession } from './auth';
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }));
 vi.mock('next/navigation', () => ({
@@ -12,8 +12,8 @@ vi.mock('next/navigation', () => ({
     throw new Error('NEXT_REDIRECT');
   }),
 }));
-vi.mock('@/lib/api', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/api')>()),
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
   apiFetch: { get: vi.fn() },
 }));
 
@@ -53,42 +53,50 @@ describe('getCurrentUser', () => {
 
     expect(await getCurrentUser()).toBeNull();
   });
+
+  it('returns null instead of failing when the API cannot be reached', async () => {
+    mockCookie('valid');
+    vi.mocked(apiFetch.get).mockRejectedValue(new Error('network'));
+
+    expect(await getCurrentUser()).toBeNull();
+  });
 });
 
-describe('requireCurrentUser', () => {
+describe('verifySession', () => {
+  const user = { id: '1', displayName: 'Maître Ying', email: 'mj@example.com', avatarUrl: null };
+
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it('returns the user when the session is accepted', async () => {
-    const user = { id: '1', displayName: 'Maître Ying', email: 'mj@example.com', avatarUrl: null };
     mockCookie('valid');
     vi.mocked(apiFetch.get).mockResolvedValue(user);
 
-    expect(await requireCurrentUser('/dashboard')).toEqual(user);
+    expect(await verifySession()).toEqual(user);
     expect(redirect).not.toHaveBeenCalled();
   });
 
-  it('redirects to the login page with the requested page when there is no session cookie', async () => {
+  it('redirects to the login page when there is no session cookie', async () => {
     mockCookie();
 
-    await expect(requireCurrentUser('/campaigns/42?tab=quests')).rejects.toThrow('NEXT_REDIRECT');
-    expect(redirect).toHaveBeenCalledWith('/login?redirect=%2Fcampaigns%2F42%3Ftab%3Dquests');
+    await expect(verifySession()).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenCalledWith('/login');
   });
 
   it('sends a rejected session to the route that clears the cookie', async () => {
     mockCookie('revoked');
     vi.mocked(apiFetch.get).mockRejectedValue(new ApiError(401, null, '/auth/me'));
 
-    await expect(requireCurrentUser('/dashboard')).rejects.toThrow('NEXT_REDIRECT');
-    expect(redirect).toHaveBeenCalledWith('/session-expired?redirect=%2Fdashboard');
+    await expect(verifySession()).rejects.toThrow('NEXT_REDIRECT');
+    expect(redirect).toHaveBeenCalledWith('/session-expired');
   });
 
   it('fails instead of logging out when the API cannot be reached', async () => {
     mockCookie('valid');
     vi.mocked(apiFetch.get).mockRejectedValue(new Error('network'));
 
-    await expect(requireCurrentUser('/dashboard')).rejects.toThrow('API is unavailable');
+    await expect(verifySession()).rejects.toThrow('API is unavailable');
     expect(redirect).not.toHaveBeenCalled();
   });
 });

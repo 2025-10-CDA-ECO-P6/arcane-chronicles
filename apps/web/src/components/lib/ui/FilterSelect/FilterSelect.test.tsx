@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FilterSelect } from './FilterSelect';
 
+vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <img alt={alt} /> }));
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
 
 const push = vi.fn();
@@ -53,12 +54,12 @@ describe('FilterSelect', () => {
     expect(screen.getByRole('combobox')).toHaveValue('');
   });
 
-  it('goes to the filtered address and keeps the other parameters', () => {
+  it('goes to the filtered address and drops the search', () => {
     renderSelect({ search: 'dragon' });
 
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'IN_PROGRESS' } });
 
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?search=dragon&status=IN_PROGRESS', {
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?status=IN_PROGRESS', {
       scroll: false,
     });
   });
@@ -68,6 +69,6 @@ describe('FilterSelect', () => {
 
     fireEvent.change(screen.getByRole('combobox'), { target: { value: '' } });
 
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?search=dragon', { scroll: false });
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns', { scroll: false });
   });
 });

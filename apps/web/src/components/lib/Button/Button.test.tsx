@@ -87,4 +87,22 @@ describe('Button', () => {
     rerender(<Button color="primary" buttonText="Menu" transparent />);
     expect(screen.getByRole('button', { name: 'Menu' })).toHaveClass('btn--transparent');
   });
+
+  it('shows a loading state: disabled, busy and with the inline loader', () => {
+    const { container } = render(<Button color="primary" buttonText="Se connecter" isLoading />);
+
+    const button = screen.getByRole('button', { name: 'Se connecter' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+  });
+
+  it('is neither busy nor disabled when it is not loading', () => {
+    const { container } = render(<Button color="primary" buttonText="Se connecter" />);
+
+    const button = screen.getByRole('button', { name: 'Se connecter' });
+    expect(button).toBeEnabled();
+    expect(button).not.toHaveAttribute('aria-busy');
+    expect(container.querySelector('[aria-hidden="true"]')).not.toBeInTheDocument();
+  });
 });

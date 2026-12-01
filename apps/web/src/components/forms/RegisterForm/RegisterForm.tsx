@@ -8,7 +8,7 @@ import { Button } from '@/components/lib/Button/Button';
 import { Input } from '@/components/lib/form/Input/Input';
 import { PasswordStrength } from '@/components/lib/form/PasswordStrength/PasswordStrength';
 
-import { useAuth } from '@/hooks/useAuth';
+import { useRegister } from '@/hooks/auth/useRegister';
 import styles from './RegisterForm.module.scss';
 
 const EMPTY_VALUES: RegisterValues = {
@@ -19,7 +19,7 @@ const EMPTY_VALUES: RegisterValues = {
 };
 
 export function RegisterForm() {
-  const { register, error, fieldErrors, clearFieldError, isLoading } = useAuth();
+  const { register, error, fieldErrors, clearFieldError, isLoading } = useRegister();
   const [values, setValues] = useState<RegisterValues>(EMPTY_VALUES);
   const passwordRulesId = useId();
 
@@ -92,7 +92,7 @@ export function RegisterForm() {
         filled
         buttonText="Créer mon compte"
         size="md"
-        disabled={isLoading}
+        isLoading={isLoading}
       />
     </form>
   );

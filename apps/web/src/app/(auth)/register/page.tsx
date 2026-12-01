@@ -1,6 +1,8 @@
 import { AuthHeader } from '@/components/auth/AuthHeader/AuthHeader';
 import { RegisterForm } from '@/components/forms/RegisterForm/RegisterForm';
 
+import { ROUTES } from '@/config/routes';
+
 export default function RegisterPage() {
   return (
     <>
@@ -8,7 +10,7 @@ export default function RegisterPage() {
         title="Créer un compte"
         redirectText="Vous avez déjà un compte ?"
         redirectLabel="Connexion"
-        redirectHref="/login"
+        redirectHref={ROUTES.login}
       />
       <RegisterForm />
     </>

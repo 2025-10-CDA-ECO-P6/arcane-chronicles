@@ -1,7 +1,7 @@
 import { type KeyboardEvent, useEffect, useId, useRef, useState } from 'react';
 
-export function useDisclosure<T extends HTMLElement = HTMLDivElement>() {
-  const [isOpen, setIsOpen] = useState(false);
+export function useDisclosure<T extends HTMLElement = HTMLDivElement>(initialOpen = false) {
+  const [isOpen, setIsOpen] = useState(initialOpen);
   const containerRef = useRef<T>(null);
   const panelId = useId();
 

@@ -6,26 +6,20 @@ import type { AuthFieldErrors } from '@/types/auth';
 
 import { RegisterForm } from './RegisterForm';
 
-import { useAuth } from '@/hooks/useAuth';
+import { useRegister } from '@/hooks/auth/useRegister';
 
-vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
+vi.mock('@/hooks/auth/useRegister', () => ({ useRegister: vi.fn() }));
 
 const register = vi.fn();
 const clearFieldError = vi.fn();
 
-const mockAuth = (error?: string, fieldErrors: AuthFieldErrors = {}) => {
-  vi.mocked(useAuth).mockReturnValue({
-    login: vi.fn(),
+const mockAuth = (error?: string, fieldErrors: AuthFieldErrors = {}, isLoading = false) => {
+  vi.mocked(useRegister).mockReturnValue({
     register,
-    logout: vi.fn(),
-    isLoading: false,
+    isLoading,
     error,
     fieldErrors,
-    clearError: vi.fn(),
     clearFieldError,
-    hasInvalidCredentials: false,
-    isLocked: false,
-    lockedMinutes: 0,
   });
 };
 
@@ -45,7 +39,7 @@ describe('RegisterForm', () => {
     mockAuth();
   });
 
-  it('shows the field errors given by useAuth', () => {
+  it('shows the field errors given by useRegister', () => {
     mockAuth(undefined, {
       displayName: 'Le pseudonyme doit contenir entre 2 et 50 caractères',
       passwordConfirmation: 'Les mots de passe ne correspondent pas',
@@ -74,7 +68,7 @@ describe('RegisterForm', () => {
     );
   });
 
-  it('sends every typed value, confirmation included, to useAuth', async () => {
+  it('sends every typed value, confirmation included, to useRegister', async () => {
     render(<RegisterForm />);
     await fillForm();
 
@@ -88,7 +82,7 @@ describe('RegisterForm', () => {
     });
   });
 
-  it('asks useAuth to clear the error of the field being typed in', async () => {
+  it('asks useRegister to clear the error of the field being typed in', async () => {
     render(<RegisterForm />);
 
     await userEvent.type(screen.getByLabelText('Pseudonyme'), 'Y');
@@ -102,5 +96,14 @@ describe('RegisterForm', () => {
     render(<RegisterForm />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('Un compte existe déjà avec cet e-mail');
+  });
+
+  it('shows the button as busy while the registration is sent', () => {
+    mockAuth(undefined, {}, true);
+    render(<RegisterForm />);
+
+    const button = screen.getByRole('button', { name: 'Créer mon compte' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 });

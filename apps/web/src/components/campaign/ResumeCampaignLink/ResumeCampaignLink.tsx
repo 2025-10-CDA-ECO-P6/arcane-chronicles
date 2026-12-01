@@ -5,6 +5,7 @@ import type { ResumeCampaignLinkProps } from './ResumeCampaignLink.types';
 
 import { ProgressBar } from '@/components/lib/ui/progress-bar/ProgressBar/ProgressBar';
 
+import { ROUTES } from '@/config/routes';
 import campaignDefaultImage from '@/assets/images/background-campagne-mobile.webp';
 import styles from './ResumeCampaignLink.module.scss';
 
@@ -12,7 +13,7 @@ export function ResumeCampaignLink({ campaign }: ResumeCampaignLinkProps) {
   const { currentChapter } = campaign;
 
   return (
-    <Link href={`/dashboard/campaigns/${campaign.id}`} className={styles['resume-campaign']}>
+    <Link href={ROUTES.campaign(campaign.id)} className={styles['resume-campaign']}>
       <Image
         className={styles['resume-campaign__image']}
         src={campaign.imageUrl || campaignDefaultImage}

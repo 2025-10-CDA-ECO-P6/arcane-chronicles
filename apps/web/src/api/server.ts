@@ -1,6 +1,8 @@
+import 'server-only';
+
 import { cookies } from 'next/headers';
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch } from '@/api/client';
 
 export const getSessionToken = async () => (await cookies()).get('token')?.value;
 

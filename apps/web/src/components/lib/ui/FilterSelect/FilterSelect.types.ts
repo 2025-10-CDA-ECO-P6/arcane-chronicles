@@ -1,5 +1,5 @@
 import type { FilterOption } from '@/components/lib/toolbar/FilterToolbar/FilterToolbar.types';
-import type { SearchParams } from '@/lib/searchParams';
+import type { SearchParams } from '@/utils/searchParams';
 
 export interface FilterSelectProps {
   label: string;

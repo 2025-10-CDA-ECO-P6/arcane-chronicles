@@ -4,7 +4,7 @@ import { type CSSProperties, useRef } from 'react';
 
 import type { PageHeaderProps } from './PageHeader.types';
 
-import { useStickyHeader } from '@/hooks/useStickyHeader';
+import { useStickyHeader } from '@/hooks/ui/useStickyHeader';
 import styles from './PageHeader.module.scss';
 
 export function PageHeader({ title, image, actions, children, className }: PageHeaderProps) {

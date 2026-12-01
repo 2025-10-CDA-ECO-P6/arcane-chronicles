@@ -7,7 +7,8 @@ import { SidebarLink } from '@/components/layout/Sidebar/SidebarLink/SidebarLink
 import { SidebarProfile } from '@/components/layout/Sidebar/SidebarProfile/SidebarProfile';
 import { SidebarSection } from '@/components/layout/Sidebar/SidebarSection/SidebarSection';
 
-import { getCampaignsToResume } from '@/lib/campaigns';
+import { ROUTES } from '@/config/routes';
+import { getCampaignsToResume } from '@/utils/campaigns';
 import styles from './Sidebar.module.scss';
 
 const RESUME_LIMIT = 3;
@@ -37,7 +38,7 @@ export function Sidebar({ user, campaigns }: SidebarProps) {
         )}
         {toResume.length > RESUME_LIMIT && (
           <Link
-            href="/dashboard/campaigns?status=IN_PROGRESS"
+            href={`${ROUTES.campaigns}?status=IN_PROGRESS`}
             className={`link ${styles.sidebar__more}`}
           >
             Voir plus
@@ -48,7 +49,7 @@ export function Sidebar({ user, campaigns }: SidebarProps) {
       <SidebarSection id="sidebar-workshop" title="Mon atelier">
         <nav aria-labelledby="sidebar-workshop">
           <SidebarLink
-            href="/dashboard/campaigns"
+            href={ROUTES.campaigns}
             icon="spiked-dragon-head"
             label="Campagnes"
             count={campaigns.length}

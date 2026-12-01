@@ -1,11 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-
 import type { ChangeEvent } from 'react';
 import type { FilterSelectProps } from './FilterSelect.types';
 
-import { buildUrl, getParam } from '@/lib/searchParams';
+import { NavigationLoader } from '@/components/lib/ui/NavigationLoader/NavigationLoader';
+
+import { useNavigationLoader } from '@/hooks/ui/useNavigationLoader';
+import { buildUrl, getParam } from '@/utils/searchParams';
 
 const withCount = (label: string, count?: number) =>
   count === undefined ? label : `${label} (${count})`;
@@ -20,12 +21,12 @@ export function FilterSelect({
   allCount,
   className,
 }: FilterSelectProps) {
-  const router = useRouter();
+  const { isPending, navigate } = useNavigationLoader();
   const activeValue = getParam(params, name);
   const selectedValue = options.some((option) => option.value === activeValue) ? activeValue : '';
 
   const applyFilter = (event: ChangeEvent<HTMLSelectElement>) => {
-    router.push(buildUrl(pathname, params, { [name]: event.target.value }), { scroll: false });
+    navigate(buildUrl(pathname, { [name]: event.target.value }), { scroll: false });
   };
 
   return (
@@ -38,6 +39,7 @@ export function FilterSelect({
           </option>
         ))}
       </select>
+      <NavigationLoader isPending={isPending} />
     </div>
   );
 }

@@ -4,6 +4,7 @@
 $_collapse-below: 66rem;
 
 @mixin _collapsed {
+  --search-bar-collapsible: 1;
   position: relative;
   inline-size: auto;
   border-color: transparent;
@@ -38,6 +39,25 @@ $_collapse-below: 66rem;
     block-size: var(--search-button-size);
   }
 
+  &__clear {
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-end: var(--search-button-size);
+  }
+
+  &:not(&--open) &__clear {
+    display: none;
+  }
+
+  &--active &__input {
+    padding-inline-end: calc(2 * var(--search-button-size) + #{$space-sm});
+  }
+
+  &--active:not(&--open) &__button {
+    @include button-filled;
+  }
+
   &--open &__form > :first-child {
     inline-size: 100cqi;
     visibility: visible;
@@ -61,8 +81,8 @@ $_collapse-below: 66rem;
 
   &__form {
     display: grid;
-    grid-template-areas: 'input button';
-    grid-template-columns: 1fr auto;
+    grid-template-areas: 'input clear button';
+    grid-template-columns: 1fr auto auto;
     align-items: center;
 
     > :first-child {
@@ -72,12 +92,22 @@ $_collapse-below: 66rem;
 
   &__input {
     border-bottom: none;
-    padding: $space-xs $space-md;
+    padding: $space-xs $space-sm $space-xs $space-md;
     @include truncate($lines: 1);
 
     &::placeholder {
       color: var(--primary-color-middle);
     }
+
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
+  }
+
+  &__clear {
+    --btn-border: transparent;
+    grid-area: clear;
+    align-self: center;
   }
 
   &__button {

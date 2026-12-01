@@ -1,10 +1,13 @@
+import 'server-only';
+
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 
 import type { AuthUser } from '@/types/auth';
 
-import { ApiError } from '@/lib/api';
-import { getSessionToken, serverGet } from '@/lib/serverApi';
+import { ApiError } from '@/api/client';
+import { getSessionToken, serverGet } from '@/api/server';
+import { ROUTES } from '@/config/routes';
 
 type Session =
   | { user: AuthUser; status: 'accepted' }
@@ -26,7 +29,7 @@ const getSession = cache(async (): Promise<Session> => {
 
 export const getCurrentUser = async (): Promise<AuthUser | null> => (await getSession()).user;
 
-export const requireCurrentUser = async (pagePath: string): Promise<AuthUser> => {
+export const verifySession = async (): Promise<AuthUser> => {
   const session = await getSession();
 
   if (session.user) {
@@ -37,10 +40,5 @@ export const requireCurrentUser = async (pagePath: string): Promise<AuthUser> =>
     throw new Error('The session could not be checked, the API is unavailable');
   }
 
-  const target = encodeURIComponent(pagePath);
-  redirect(
-    session.status === 'rejected'
-      ? `/session-expired?redirect=${target}`
-      : `/login?redirect=${target}`,
-  );
+  redirect(session.status === 'rejected' ? ROUTES.sessionExpired : ROUTES.login);
 };

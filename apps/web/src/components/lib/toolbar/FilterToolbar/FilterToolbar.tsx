@@ -3,7 +3,7 @@ import type { FilterToolbarProps } from './FilterToolbar.types';
 import { FilterSelect } from '@/components/lib/ui/FilterSelect/FilterSelect';
 import { FilterBadge } from '@/components/lib/ui/FilterBadge/FilterBadge';
 
-import { buildUrl, getParam } from '@/lib/searchParams';
+import { buildUrl, getParam } from '@/utils/searchParams';
 import styles from './FilterToolbar.module.scss';
 
 export function FilterToolbar({
@@ -27,7 +27,7 @@ export function FilterToolbar({
         <FilterBadge
           label={allLabel}
           count={allCount}
-          href={buildUrl(pathname, params, { [name]: undefined })}
+          href={buildUrl(pathname, {})}
           isActive={!isFiltered}
         />
         {options.map((option) => (
@@ -35,7 +35,7 @@ export function FilterToolbar({
             key={option.value}
             label={option.label}
             count={option.count}
-            href={buildUrl(pathname, params, { [name]: option.value })}
+            href={buildUrl(pathname, { [name]: option.value })}
             isActive={option.value === activeValue}
           />
         ))}

@@ -1,7 +1,7 @@
 import { CAMPAIGN_STATUSES } from '@arcane-chronicles/shared';
 
 import type { Metadata } from 'next';
-import type { SearchParams } from '@/lib/searchParams';
+import type { SearchParams } from '@/utils/searchParams';
 
 import { PageHeader } from '@/components/lib/PageHeader/PageHeader';
 import { CampaignCard } from '@/components/campaign/CampaignCard/CampaignCard';
@@ -9,24 +9,21 @@ import { FilterToolbar } from '@/components/lib/toolbar/FilterToolbar/FilterTool
 import { SearchBar } from '@/components/lib/ui/SearchBar/SearchBar';
 
 import { CAMPAIGN_STATUS_DISPLAY } from '@/components/campaign/campaignStatus';
-import { requireCurrentUser } from '@/lib/auth';
-import { getMyCampaigns } from '@/lib/campaigns';
-import { matchesSearch } from '@/lib/search';
-import { getParam } from '@/lib/searchParams';
+import { ROUTES } from '@/config/routes';
+import { getMyCampaigns } from '@/data/campaigns';
+import { matchesSearch } from '@/utils/search';
+import { getParam } from '@/utils/searchParams';
 import styles from './page.module.scss';
 
 export const metadata: Metadata = {
   title: 'Tableau de bord | Arcane Chronicles',
 };
 
-const PAGE_PATH = '/dashboard/campaigns';
-
 interface DashboardPageProps {
   searchParams: Promise<SearchParams>;
 }
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
-  await requireCurrentUser(PAGE_PATH);
   const params = await searchParams;
   const status = CAMPAIGN_STATUSES.find((value) => value === getParam(params, 'status'));
   const search = getParam(params, 'search')?.trim();
@@ -39,7 +36,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const statusOptions = CAMPAIGN_STATUSES.map((value) => ({
     value,
     label: CAMPAIGN_STATUS_DISPLAY[value].label,
-    count: searched.filter((campaign) => campaign.status === value).length,
+    count: campaigns.filter((campaign) => campaign.status === value).length,
   }));
   const inProgress = filtered.filter((campaign) => campaign.status === 'IN_PROGRESS');
   const others = filtered.filter((campaign) => campaign.status !== 'IN_PROGRESS');
@@ -51,14 +48,14 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           label="Filtrer les campagnes par statut"
           name="status"
           options={statusOptions}
-          allCount={searched.length}
-          pathname={PAGE_PATH}
+          allCount={campaigns.length}
+          pathname={ROUTES.campaigns}
           params={params}
         >
           <SearchBar
             label="Rechercher une campagne"
             name="search"
-            pathname={PAGE_PATH}
+            pathname={ROUTES.campaigns}
             params={params}
             placeholder="Rechercher une campagne"
           />
