@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { PageHeader } from '@/components/lib/PageHeader/PageHeader';
 
-import { requireCurrentUser } from '@/lib/data/auth';
+import { verifySession } from '@/lib/data/auth';
 import { getCampaign } from '@/lib/data/campaigns';
 import campaignDefaultImage from '@/assets/images/background-campagne-desktop.webp';
 
@@ -12,7 +12,7 @@ interface CampaignPageProps {
 
 export default async function CampaignPage({ params }: CampaignPageProps) {
   const { id } = await params;
-  await requireCurrentUser(`/dashboard/campaigns/${id}`);
+  await verifySession();
   const campaign = await getCampaign(id);
 
   if (!campaign) {

@@ -26,7 +26,7 @@ const getSession = cache(async (): Promise<Session> => {
 
 export const getCurrentUser = async (): Promise<AuthUser | null> => (await getSession()).user;
 
-export const requireCurrentUser = async (pagePath: string): Promise<AuthUser> => {
+export const verifySession = async (): Promise<AuthUser> => {
   const session = await getSession();
 
   if (session.user) {
@@ -37,10 +37,5 @@ export const requireCurrentUser = async (pagePath: string): Promise<AuthUser> =>
     throw new Error('The session could not be checked, the API is unavailable');
   }
 
-  const target = encodeURIComponent(pagePath);
-  redirect(
-    session.status === 'rejected'
-      ? `/session-expired?redirect=${target}`
-      : `/login?redirect=${target}`,
-  );
+  redirect(session.status === 'rejected' ? '/session-expired' : '/login');
 };
