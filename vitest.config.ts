@@ -7,6 +7,7 @@ const sharedAlias = {
   '@arcane-chronicles/shared': fileURLToPath(
     new URL('./packages/shared/src/index.ts', import.meta.url),
   ),
+  'server-only': fileURLToPath(new URL('./node_modules/server-only/empty.js', import.meta.url)),
 };
 
 export default defineConfig({
