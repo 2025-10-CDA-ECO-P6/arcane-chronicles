@@ -9,15 +9,20 @@ vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
 
 const push = vi.fn();
 
-const renderSearchBar = (params = {}) =>
-  render(
-    <SearchBar
-      label="Rechercher une campagne"
-      name="search"
-      pathname="/dashboard/campaigns"
-      params={params}
-    />,
-  );
+const makeCollapsible = (container: HTMLElement) => {
+  container.querySelector('search')?.style.setProperty('--search-bar-collapsible', '1');
+};
+
+const searchBar = (params = {}) => (
+  <SearchBar
+    label="Rechercher une campagne"
+    name="search"
+    pathname="/dashboard/campaigns"
+    params={params}
+  />
+);
+
+const renderSearchBar = (params = {}) => render(searchBar(params));
 
 describe('SearchBar', () => {
   beforeEach(() => {
@@ -42,18 +47,16 @@ describe('SearchBar', () => {
     expect(container.querySelector('form')).toHaveAttribute('action', '/dashboard/campaigns');
   });
 
-  it('shows the current search and keeps the other parameters', () => {
+  it('shows the current search without keeping the other parameters', () => {
     const { container } = renderSearchBar({ search: 'dragon', status: 'NEW' });
 
     expect(screen.getByRole('searchbox')).toHaveValue('dragon');
-    const hidden = container.querySelectorAll('input[type="hidden"]');
-    expect(hidden).toHaveLength(1);
-    expect(hidden[0]).toHaveAttribute('name', 'status');
-    expect(hidden[0]).toHaveAttribute('value', 'NEW');
+    expect(container.querySelectorAll('input[type="hidden"]')).toHaveLength(0);
   });
 
-  it('opens the field on the first click instead of searching', () => {
+  it('opens the field on the first click instead of searching when the bar is collapsible', () => {
     const { container } = renderSearchBar();
+    makeCollapsible(container);
     const search = container.querySelector('search');
 
     expect(search).not.toHaveClass('search-bar--open');
@@ -64,6 +67,7 @@ describe('SearchBar', () => {
 
   it('searches on click once the field is open', () => {
     const { container } = renderSearchBar();
+    makeCollapsible(container);
     container.querySelector('form')?.addEventListener('submit', (event) => event.preventDefault());
     const button = screen.getByRole('button', { name: 'Rechercher' });
 
@@ -72,14 +76,48 @@ describe('SearchBar', () => {
     expect(fireEvent.click(button)).toBe(true);
   });
 
-  it('stays open while a search is active', () => {
-    const { container } = renderSearchBar({ search: 'dragon' });
+  it('searches on the first click when the bar is not collapsible', () => {
+    renderSearchBar({ status: 'NEW' });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'liche' } });
 
-    expect(container.querySelector('search')).toHaveClass('search-bar--open');
+    fireEvent.click(screen.getByRole('button', { name: 'Rechercher' }));
+
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?search=liche', { scroll: false });
   });
 
-  it('closes with Escape and gives the focus back to the button', () => {
+  it('starts open and marked active when a search is active', () => {
+    const { container } = renderSearchBar({ search: 'dragon' });
+
+    expect(container.querySelector('search')).toHaveClass('search-bar--open', 'search-bar--active');
+  });
+
+  it('closes on a click outside even with an active search', () => {
+    const { container } = renderSearchBar({ search: 'dragon' });
+
+    fireEvent.pointerDown(document.body);
+
+    expect(container.querySelector('search')).not.toHaveClass('search-bar--open');
+    expect(container.querySelector('search')).toHaveClass('search-bar--active');
+  });
+
+  it('offers to clear the search only when one is active', () => {
+    renderSearchBar();
+
+    expect(screen.queryByRole('button', { name: 'Effacer la recherche' })).not.toBeInTheDocument();
+  });
+
+  it('clears the search: back to every campaign and closed', () => {
+    const { container } = renderSearchBar({ search: 'dragon' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
+
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns', { scroll: false });
+    expect(container.querySelector('search')).not.toHaveClass('search-bar--open');
+  });
+
+  it('closes with Escape and gives the focus back to the search button', () => {
     const { container } = renderSearchBar();
+    makeCollapsible(container);
     const button = screen.getByRole('button', { name: 'Rechercher' });
 
     fireEvent.click(button);
@@ -89,14 +127,12 @@ describe('SearchBar', () => {
     expect(button).toHaveFocus();
   });
 
-  it('searches without reloading the page and keeps the other parameters', () => {
+  it('searches without reloading the page and drops the status filter', () => {
     const { container } = renderSearchBar({ search: 'dragon', status: 'NEW' });
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  liche ' } });
 
     expect(fireEvent.submit(container.querySelector('form') as HTMLFormElement)).toBe(false);
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?search=liche&status=NEW', {
-      scroll: false,
-    });
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?search=liche', { scroll: false });
   });
 
   it('removes the search from the address when the field is sent empty', () => {
@@ -105,6 +141,28 @@ describe('SearchBar', () => {
 
     fireEvent.submit(container.querySelector('form') as HTMLFormElement);
 
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?status=NEW', { scroll: false });
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns', { scroll: false });
+  });
+
+  it('keeps the focus and the typed text once the search is in the address', () => {
+    const { container, rerender } = renderSearchBar({ status: 'NEW' });
+    const field = screen.getByRole('searchbox');
+    field.focus();
+    fireEvent.change(field, { target: { value: 'liche' } });
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+
+    rerender(searchBar({ search: 'liche' }));
+
+    expect(screen.getByRole('searchbox')).toBe(field);
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue('liche');
+  });
+
+  it('empties the field when the search leaves the address', () => {
+    const { rerender } = renderSearchBar({ search: 'dragon' });
+
+    rerender(searchBar({ status: 'NEW' }));
+
+    expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 });

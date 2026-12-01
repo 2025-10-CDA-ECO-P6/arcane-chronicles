@@ -36,7 +36,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const statusOptions = CAMPAIGN_STATUSES.map((value) => ({
     value,
     label: CAMPAIGN_STATUS_DISPLAY[value].label,
-    count: searched.filter((campaign) => campaign.status === value).length,
+    count: campaigns.filter((campaign) => campaign.status === value).length,
   }));
   const inProgress = filtered.filter((campaign) => campaign.status === 'IN_PROGRESS');
   const others = filtered.filter((campaign) => campaign.status !== 'IN_PROGRESS');
@@ -48,7 +48,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           label="Filtrer les campagnes par statut"
           name="status"
           options={statusOptions}
-          allCount={searched.length}
+          allCount={campaigns.length}
           pathname={ROUTES.campaigns}
           params={params}
         >

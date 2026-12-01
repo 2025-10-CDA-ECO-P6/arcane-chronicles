@@ -6,7 +6,6 @@ import type { FilterSelectProps } from './FilterSelect.types';
 import { NavigationLoader } from '@/components/lib/ui/NavigationLoader/NavigationLoader';
 
 import { useNavigationLoader } from '@/hooks/ui/useNavigationLoader';
-
 import { buildUrl, getParam } from '@/lib/utils/searchParams';
 
 const withCount = (label: string, count?: number) =>
@@ -27,7 +26,7 @@ export function FilterSelect({
   const selectedValue = options.some((option) => option.value === activeValue) ? activeValue : '';
 
   const applyFilter = (event: ChangeEvent<HTMLSelectElement>) => {
-    navigate(buildUrl(pathname, params, { [name]: event.target.value }), { scroll: false });
+    navigate(buildUrl(pathname, { [name]: event.target.value }), { scroll: false });
   };
 
   return (

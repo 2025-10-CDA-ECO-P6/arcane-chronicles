@@ -60,17 +60,17 @@ describe('FilterToolbar', () => {
     expect(screen.getByRole('link', { name: 'En cours' })).not.toHaveAttribute('aria-current');
   });
 
-  it('marks the active option and keeps the other parameters', () => {
+  it('marks the active option and drops the search from the filter links', () => {
     renderToolbar({ status: 'COMPLETED', search: 'dragon' });
 
     expect(screen.getByRole('link', { name: 'Terminée' })).toHaveAttribute('aria-current', 'true');
     expect(screen.getByRole('link', { name: 'En cours' })).toHaveAttribute(
       'href',
-      '/dashboard/campaigns?status=IN_PROGRESS&search=dragon',
+      '/dashboard/campaigns?status=IN_PROGRESS',
     );
     expect(screen.getByRole('link', { name: 'Toutes' })).toHaveAttribute(
       'href',
-      '/dashboard/campaigns?search=dragon',
+      '/dashboard/campaigns',
     );
   });
 });

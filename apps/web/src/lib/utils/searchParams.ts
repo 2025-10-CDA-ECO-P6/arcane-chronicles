@@ -7,20 +7,15 @@ export const getParam = (params: SearchParams, name: string): string | undefined
   return typeof value === 'string' ? value : undefined;
 };
 
-export const getOtherParams = (params: SearchParams, name: string) =>
-  Object.entries(params).filter(
-    (entry): entry is [string, string] => entry[0] !== name && typeof entry[1] === 'string',
-  );
+export const buildUrl = (pathname: string, query: SearchParamChanges) => {
+  const search = new URLSearchParams();
 
-export const buildUrl = (pathname: string, params: SearchParams, changes: SearchParamChanges) => {
-  const query = new URLSearchParams();
-
-  for (const [name, value] of Object.entries({ ...params, ...changes })) {
-    if (typeof value === 'string' && value !== '') {
-      query.set(name, value);
+  for (const [name, value] of Object.entries(query)) {
+    if (value) {
+      search.set(name, value);
     }
   }
 
-  const search = query.toString();
-  return search ? `${pathname}?${search}` : pathname;
+  const queryString = search.toString();
+  return queryString ? `${pathname}?${queryString}` : pathname;
 };

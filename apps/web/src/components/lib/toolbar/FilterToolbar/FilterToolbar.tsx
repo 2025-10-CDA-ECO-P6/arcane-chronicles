@@ -27,7 +27,7 @@ export function FilterToolbar({
         <FilterBadge
           label={allLabel}
           count={allCount}
-          href={buildUrl(pathname, params, { [name]: undefined })}
+          href={buildUrl(pathname, {})}
           isActive={!isFiltered}
         />
         {options.map((option) => (
@@ -35,7 +35,7 @@ export function FilterToolbar({
             key={option.value}
             label={option.label}
             count={option.count}
-            href={buildUrl(pathname, params, { [name]: option.value })}
+            href={buildUrl(pathname, { [name]: option.value })}
             isActive={option.value === activeValue}
           />
         ))}

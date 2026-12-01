@@ -4,12 +4,17 @@ import type { KeyboardEvent, MouseEvent } from 'react';
 
 import { useDisclosure } from '@/hooks/ui/useDisclosure';
 
+const COLLAPSIBLE_PROPERTY = '--search-bar-collapsible';
+
 export function useSearchBar(hasSearch: boolean) {
-  const { isOpen, toggle, close, containerRef } = useDisclosure<HTMLElement>();
-  const isExpanded = isOpen || hasSearch;
+  const { isOpen, toggle, close, containerRef } = useDisclosure<HTMLElement>(hasSearch);
+
+  const isCollapsible = () =>
+    containerRef.current !== null &&
+    getComputedStyle(containerRef.current).getPropertyValue(COLLAPSIBLE_PROPERTY).trim() === '1';
 
   const openOnFirstClick = (event: MouseEvent<HTMLButtonElement>) => {
-    if (!isExpanded) {
+    if (isCollapsible() && !isOpen) {
       event.preventDefault();
       flushSync(toggle);
       containerRef.current?.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
@@ -19,9 +24,9 @@ export function useSearchBar(hasSearch: boolean) {
   const closeOnEscape = (event: KeyboardEvent) => {
     if (event.key === 'Escape' && isOpen) {
       close();
-      containerRef.current?.querySelector('button')?.focus();
+      containerRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.focus();
     }
   };
 
-  return { isExpanded, containerRef, openOnFirstClick, closeOnEscape };
+  return { isExpanded: isOpen, containerRef, openOnFirstClick, closeOnEscape, close };
 }

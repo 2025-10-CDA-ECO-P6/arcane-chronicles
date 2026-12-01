@@ -1,6 +1,7 @@
 'use client';
 
-import type { SubmitEvent } from 'react';
+import { type SubmitEvent, useState } from 'react';
+
 import type { SearchBarProps } from './SearchBar.types';
 
 import { Button } from '@/components/lib/Button/Button';
@@ -9,7 +10,7 @@ import { NavigationLoader } from '@/components/lib/ui/NavigationLoader/Navigatio
 
 import { useNavigationLoader } from '@/hooks/ui/useNavigationLoader';
 import { useSearchBar } from '@/hooks/ui/useSearchBar';
-import { buildUrl, getOtherParams, getParam } from '@/lib/utils/searchParams';
+import { buildUrl, getParam } from '@/lib/utils/searchParams';
 import styles from './SearchBar.module.scss';
 
 export function SearchBar({
@@ -21,22 +22,35 @@ export function SearchBar({
   className,
 }: SearchBarProps) {
   const currentSearch = getParam(params, name);
-  const { isExpanded, containerRef, openOnFirstClick, closeOnEscape } = useSearchBar(
+  const { isExpanded, containerRef, openOnFirstClick, closeOnEscape, close } = useSearchBar(
     Boolean(currentSearch),
   );
+  const { isPending, navigate } = useNavigationLoader();
+  const [value, setValue] = useState(currentSearch ?? '');
+  const [previousSearch, setPreviousSearch] = useState(currentSearch);
 
-  const classes = [styles['search-bar'], isExpanded && styles['search-bar--open'], className]
+  if (currentSearch !== previousSearch) {
+    setPreviousSearch(currentSearch);
+    setValue(currentSearch ?? '');
+  }
+
+  const classes = [
+    styles['search-bar'],
+    isExpanded && styles['search-bar--open'],
+    currentSearch && styles['search-bar--active'],
+    className,
+  ]
     .filter(Boolean)
     .join(' ');
-  const keptParams = getOtherParams(params, name);
-  const { isPending, navigate } = useNavigationLoader();
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const search = new FormData(event.currentTarget).get(name);
-    navigate(buildUrl(pathname, params, { [name]: String(search ?? '').trim() }), {
-      scroll: false,
-    });
+    navigate(buildUrl(pathname, { [name]: value.trim() }), { scroll: false });
+  };
+
+  const clearSearch = () => {
+    close();
+    navigate(pathname, { scroll: false });
   };
 
   return (
@@ -52,13 +66,22 @@ export function SearchBar({
           srOnly
           inputType="search"
           name={name}
-          defaultValue={currentSearch}
+          value={value}
+          handleChange={(event) => setValue(event.target.value)}
           placeholder={placeholder}
           className={styles['search-bar__input']}
         />
-        {keptParams.map(([key, value]) => (
-          <input key={key} type="hidden" name={key} value={value} />
-        ))}
+        {currentSearch && (
+          <Button
+            color="primary"
+            transparent
+            iconOnly
+            icon="material-symbols-light-close"
+            buttonText="Effacer la recherche"
+            className={styles['search-bar__clear']}
+            handleClick={clearSearch}
+          />
+        )}
         <Button
           color="primary"
           buttonType="submit"
