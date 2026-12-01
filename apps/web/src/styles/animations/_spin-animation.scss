@@ -1,0 +1,7 @@
+@mixin spin-animation {
+  @keyframes spin {
+    to {
+      rotate: 360deg;
+    }
+  }
+}

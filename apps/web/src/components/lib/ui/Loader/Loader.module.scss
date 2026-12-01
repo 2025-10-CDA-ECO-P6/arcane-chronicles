@@ -1,0 +1,140 @@
+@use '@/styles/animations' as *;
+@use '@/styles/functions' as *;
+@use '@/styles/variables' as *;
+
+.loader-overlay {
+  position: fixed;
+  z-index: $z-index-overlay;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background-color: var(--overlay-color);
+  backdrop-filter: blur(0.3rem);
+  animation: fade-in 0.25s ease-out 0.3s both;
+}
+
+.loader {
+  display: grid;
+  justify-items: center;
+  gap: $space-md;
+
+  &__visual {
+    position: relative;
+    inline-size: 15rem;
+    aspect-ratio: 1;
+
+    &__ring {
+      position: absolute;
+      inset: 0;
+      overflow: visible;
+      inline-size: 100%;
+      block-size: 100%;
+
+      &--outer {
+        filter: drop-shadow(0 0 0.3rem #{with-alpha(var(--primary-color), 0.55)});
+        animation: spin 9s linear infinite;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation: none;
+        }
+      }
+
+      &--inner {
+        inset: 9%;
+        inline-size: 82%;
+        block-size: 82%;
+        animation: spin 2.2s cubic-bezier(0.6, 0.1, 0.4, 0.9) infinite reverse;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation: none;
+        }
+      }
+
+      &__circle {
+        fill: none;
+        stroke: var(--gold-color);
+        stroke-width: 0.4;
+        opacity: 0.5;
+      }
+
+      &__rune {
+        stroke: var(--secondary-color);
+        stroke-linecap: round;
+        stroke-width: 1.4;
+        opacity: 0.55;
+
+        &--major {
+          stroke-width: 2;
+          opacity: 1;
+        }
+
+        &--primary {
+          stroke: var(--primary-color);
+        }
+      }
+
+      &__arc {
+        fill: none;
+        stroke: var(--primary-color);
+        stroke-dasharray: 70 232;
+        stroke-linecap: round;
+        stroke-width: 2.2;
+        filter: drop-shadow(0 0 0.4rem var(--primary-color));
+
+        &--secondary {
+          stroke: var(--secondary-color);
+          stroke-dashoffset: -151;
+          filter: drop-shadow(0 0 0.4rem var(--secondary-color));
+        }
+      }
+    }
+
+    &__emblem {
+      position: absolute;
+      inset: 22%;
+      inline-size: 56%;
+      block-size: 56%;
+      object-fit: contain;
+      animation: glow-pulse 2.4s ease-in-out infinite alternate;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
+  &__label {
+    color: var(--gold-color);
+    font-family: $font-family-title;
+    font-size: $font-size-sm;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    animation: fade-pulse 1s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+.loader-inline {
+  display: inline-block;
+  inline-size: 1em;
+  block-size: 1em;
+  border: 0.2rem solid currentcolor;
+  border-block-end-color: transparent;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    border-color: currentcolor;
+    opacity: 0.6;
+    animation: none;
+  }
+}
+
+@include fade-in-animation;
+@include fade-pulse-animation;
+@include glow-pulse-animation($color: var(--primary-color));
+@include spin-animation;
