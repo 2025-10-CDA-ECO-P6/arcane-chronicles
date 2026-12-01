@@ -21,6 +21,7 @@ const mockAuth = (
 ) => {
   vi.mocked(useLogin).mockReturnValue({
     login,
+    isLoading: false,
     error,
     fieldErrors,
     clearFieldError,
@@ -103,5 +104,23 @@ describe('LoginForm', () => {
     render(<LoginForm />);
 
     expect(screen.getByRole('button', { name: 'Se connecter' })).toHaveClass('btn--hostile');
+  });
+
+  it('shows the button as busy while the login is sent', () => {
+    vi.mocked(useLogin).mockReturnValue({
+      login,
+      isLoading: true,
+      error: undefined,
+      fieldErrors: {},
+      clearFieldError,
+      hasInvalidCredentials: false,
+      isLocked: false,
+      lockedMinutes: 0,
+    });
+    render(<LoginForm />);
+
+    const button = screen.getByRole('button', { name: 'Se connecter' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 });

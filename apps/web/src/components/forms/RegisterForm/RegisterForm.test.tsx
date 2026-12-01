@@ -13,10 +13,10 @@ vi.mock('@/hooks/auth/useRegister', () => ({ useRegister: vi.fn() }));
 const register = vi.fn();
 const clearFieldError = vi.fn();
 
-const mockAuth = (error?: string, fieldErrors: AuthFieldErrors = {}) => {
+const mockAuth = (error?: string, fieldErrors: AuthFieldErrors = {}, isLoading = false) => {
   vi.mocked(useRegister).mockReturnValue({
     register,
-    isLoading: false,
+    isLoading,
     error,
     fieldErrors,
     clearFieldError,
@@ -96,5 +96,14 @@ describe('RegisterForm', () => {
     render(<RegisterForm />);
 
     expect(screen.getByRole('alert')).toHaveTextContent('Un compte existe déjà avec cet e-mail');
+  });
+
+  it('shows the button as busy while the registration is sent', () => {
+    mockAuth(undefined, {}, true);
+    render(<RegisterForm />);
+
+    const button = screen.getByRole('button', { name: 'Créer mon compte' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
   });
 });

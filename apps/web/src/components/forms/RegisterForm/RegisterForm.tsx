@@ -92,7 +92,7 @@ export function RegisterForm() {
         filled
         buttonText="Créer mon compte"
         size="md"
-        disabled={isLoading}
+        isLoading={isLoading}
       />
     </form>
   );

@@ -63,6 +63,7 @@ export function useLogin() {
 
   return {
     login,
+    isLoading,
     error,
     fieldErrors,
     clearFieldError,

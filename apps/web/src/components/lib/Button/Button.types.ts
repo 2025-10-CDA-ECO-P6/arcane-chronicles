@@ -18,6 +18,7 @@ export interface ButtonProps {
   buttonText: string;
   className?: string;
   disabled?: boolean;
+  isLoading?: boolean;
   expanded?: boolean;
   controls?: string;
   handleClick?: MouseEventHandler<HTMLButtonElement>;

@@ -1,5 +1,7 @@
 import type { ButtonProps } from './Button.types';
 
+import { Loader } from '@/components/lib/ui/Loader/Loader';
+
 export function Button({
   color,
   filled,
@@ -12,6 +14,7 @@ export function Button({
   buttonText,
   className,
   disabled,
+  isLoading = false,
   expanded,
   controls,
   handleClick,
@@ -34,11 +37,13 @@ export function Button({
     <button
       type={buttonType}
       className={classes}
-      disabled={disabled}
+      disabled={disabled || isLoading}
+      aria-busy={isLoading || undefined}
       aria-expanded={expanded}
       aria-controls={controls}
       onClick={handleClick}
     >
+      {isLoading && <Loader variant="inline" />}
       <span className={iconOnly ? 'sr-only' : undefined}>{buttonText}</span>
     </button>
   );

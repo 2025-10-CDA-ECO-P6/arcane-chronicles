@@ -85,6 +85,28 @@ describe('useLogin', () => {
     expect(apiFetch.post).toHaveBeenCalledTimes(2);
   });
 
+  it('is loading while the login is sent, then stops when it fails', async () => {
+    let answer: (error: unknown) => void = () => {};
+    vi.mocked(apiFetch.post).mockReturnValue(
+      new Promise((_resolve, reject) => {
+        answer = reject;
+      }),
+    );
+    const { result } = renderHook(() => useLogin());
+
+    let pending: Promise<unknown> = Promise.resolve();
+    act(() => {
+      pending = result.current.login(credentials);
+    });
+    expect(result.current.isLoading).toBe(true);
+
+    await act(async () => {
+      answer(new ApiError(401, null, '/auth/login'));
+      await pending;
+    });
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it('gives French field errors and does not call the API when the login form is invalid', async () => {
     const { result } = renderHook(() => useLogin());
 

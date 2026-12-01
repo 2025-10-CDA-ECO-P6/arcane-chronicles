@@ -14,6 +14,7 @@ import styles from './LoginForm.module.scss';
 export function LoginForm({ redirectTo }: LoginFormProps) {
   const {
     login,
+    isLoading,
     error,
     fieldErrors,
     clearFieldError,
@@ -77,6 +78,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         buttonText="Se connecter"
         size="md"
         disabled={isLocked}
+        isLoading={isLoading}
       />
     </form>
   );
