@@ -18,8 +18,7 @@ export type AuthFieldErrors = Partial<Record<AuthField, string>>;
 export type LoginFailure = 'invalid-credentials' | 'rate-limited' | 'unknown';
 
 export type LoginResult =
-  | { ok: true; user: AuthUser }
-  | { ok: false; reason: LoginFailure; retryAfter?: number };
+  { ok: true; user: AuthUser } | { ok: false; reason: LoginFailure; retryAfter?: number };
 
 export type RegisterFailure = 'email-taken' | 'rate-limited' | 'unknown';
 

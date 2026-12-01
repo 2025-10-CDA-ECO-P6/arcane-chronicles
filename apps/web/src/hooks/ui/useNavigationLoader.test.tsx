@@ -23,7 +23,9 @@ describe('useNavigationLoader', () => {
   it('goes to the address with the given options', () => {
     const { result } = renderHook(() => useNavigationLoader());
 
-    act(() => result.current.navigate('/dashboard/campaigns?status=IN_PROGRESS', { scroll: false }));
+    act(() =>
+      result.current.navigate('/dashboard/campaigns?status=IN_PROGRESS', { scroll: false }),
+    );
 
     expect(push).toHaveBeenCalledWith('/dashboard/campaigns?status=IN_PROGRESS', { scroll: false });
   });

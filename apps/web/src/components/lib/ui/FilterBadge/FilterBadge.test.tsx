@@ -13,9 +13,10 @@ vi.mock('next/link', () => ({
     onNavigate,
     scroll: _scroll,
     ...props
-  }: ComponentProps<'a'> & { onNavigate: (event: { preventDefault: () => void }) => void; scroll?: boolean }) => (
-    <a {...props} onClick={() => onNavigate({ preventDefault: () => {} })} />
-  ),
+  }: ComponentProps<'a'> & {
+    onNavigate: (event: { preventDefault: () => void }) => void;
+    scroll?: boolean;
+  }) => <a {...props} onClick={() => onNavigate({ preventDefault: () => {} })} />,
 }));
 
 const push = vi.fn();
