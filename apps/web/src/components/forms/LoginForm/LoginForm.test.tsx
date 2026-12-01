@@ -6,9 +6,9 @@ import type { AuthFieldErrors } from '@/types/auth';
 
 import { LoginForm } from './LoginForm';
 
-import { useAuth } from '@/hooks/useAuth';
+import { useLogin } from '@/hooks/auth/useLogin';
 
-vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
+vi.mock('@/hooks/auth/useLogin', () => ({ useLogin: vi.fn() }));
 
 const login = vi.fn();
 const clearFieldError = vi.fn();
@@ -19,14 +19,10 @@ const mockAuth = (
   hasInvalidCredentials = false,
   fieldErrors: AuthFieldErrors = {},
 ) => {
-  vi.mocked(useAuth).mockReturnValue({
+  vi.mocked(useLogin).mockReturnValue({
     login,
-    register: vi.fn(),
-    logout: vi.fn(),
-    isLoading: false,
     error,
     fieldErrors,
-    clearError: vi.fn(),
     clearFieldError,
     hasInvalidCredentials,
     isLocked: lockedMinutes > 0,
@@ -41,7 +37,7 @@ describe('LoginForm', () => {
     mockAuth();
   });
 
-  it('shows the field errors given by useAuth', () => {
+  it('shows the field errors given by useLogin', () => {
     mockAuth(undefined, 0, false, {
       email: 'Adresse e-mail invalide',
       password: 'Mot de passe obligatoire',
@@ -54,7 +50,7 @@ describe('LoginForm', () => {
     );
   });
 
-  it('asks useAuth to clear the error of the field being typed in', async () => {
+  it('asks useLogin to clear the error of the field being typed in', async () => {
     render(<LoginForm />);
 
     await userEvent.type(screen.getByLabelText('Email'), 'm');
@@ -75,7 +71,7 @@ describe('LoginForm', () => {
     );
   });
 
-  it('shows the login error returned by useAuth', () => {
+  it('shows the login error returned by useLogin', () => {
     mockAuth('Email ou mot de passe incorrect');
     render(<LoginForm />);
 

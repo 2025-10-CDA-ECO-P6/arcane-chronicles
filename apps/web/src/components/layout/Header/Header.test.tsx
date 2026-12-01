@@ -9,7 +9,7 @@ const location = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => location.pathname }));
 const sidebar = vi.hoisted(() => ({ isOpen: true, toggle: vi.fn() }));
 
-vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
+vi.mock('@/hooks/auth/useLogout', () => ({ useLogout: () => ({ logout: vi.fn() }) }));
 vi.mock('@/context/ArcaneContext', () => ({
   useArcane: () => ({
     currentUser: null,

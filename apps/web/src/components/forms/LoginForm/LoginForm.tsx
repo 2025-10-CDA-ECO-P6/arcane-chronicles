@@ -8,7 +8,7 @@ import type { LoginFormProps } from './LoginForm.types';
 import { Button } from '@/components/lib/Button/Button';
 import { Input } from '@/components/lib/form/Input/Input';
 
-import { useAuth } from '@/hooks/useAuth';
+import { useLogin } from '@/hooks/auth/useLogin';
 import styles from './LoginForm.module.scss';
 
 export function LoginForm({ redirectTo }: LoginFormProps) {
@@ -20,7 +20,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     hasInvalidCredentials,
     isLocked,
     lockedMinutes,
-  } = useAuth();
+  } = useLogin();
   const [values, setValues] = useState<LoginInput>({ email: '', password: '' });
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {

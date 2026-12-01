@@ -2,10 +2,10 @@
 
 import { Button } from '@/components/lib/Button/Button';
 
-import { useAuth } from '@/hooks/useAuth';
+import { useLogout } from '@/hooks/auth/useLogout';
 
 export function LogoutButton() {
-  const { logout, error } = useAuth();
+  const { logout, error } = useLogout();
 
   return (
     <>

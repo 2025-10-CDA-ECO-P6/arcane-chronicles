@@ -9,7 +9,7 @@ import type { UserMenuProps } from './UserMenu.types';
 import { Avatar } from '@/components/lib/ui/Avatar/Avatar';
 
 import { useArcane } from '@/context/ArcaneContext';
-import { useAuth } from '@/hooks/useAuth';
+import { useLogout } from '@/hooks/auth/useLogout';
 import { useDisclosure } from '@/hooks/ui/useDisclosure';
 import styles from './UserMenu.module.scss';
 
@@ -20,7 +20,7 @@ const ACCOUNT_LINKS = [
 
 export function UserMenu({ className }: UserMenuProps) {
   const { currentUser } = useArcane();
-  const { logout, error } = useAuth();
+  const { logout, error } = useLogout();
   const { isOpen, toggle, close, containerRef, panelId } = useDisclosure();
   const buttonRef = useRef<HTMLButtonElement>(null);
 

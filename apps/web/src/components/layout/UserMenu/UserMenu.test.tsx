@@ -13,8 +13,8 @@ const auth = vi.hoisted(() => ({ logout: vi.fn(), error: undefined as string | u
 vi.mock('@/context/ArcaneContext', () => ({
   useArcane: () => ({ currentUser: session.user, isAuthenticated: Boolean(session.user) }),
 }));
-vi.mock('@/hooks/useAuth', () => ({
-  useAuth: () => ({ logout: auth.logout, error: auth.error }),
+vi.mock('@/hooks/auth/useLogout', () => ({
+  useLogout: () => ({ logout: auth.logout, error: auth.error }),
 }));
 
 const user: AuthUser = {
