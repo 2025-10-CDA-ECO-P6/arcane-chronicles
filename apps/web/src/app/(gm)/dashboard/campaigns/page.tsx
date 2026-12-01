@@ -9,7 +9,6 @@ import { FilterToolbar } from '@/components/lib/toolbar/FilterToolbar/FilterTool
 import { SearchBar } from '@/components/lib/ui/SearchBar/SearchBar';
 
 import { CAMPAIGN_STATUS_DISPLAY } from '@/components/campaign/campaignStatus';
-import { verifySession } from '@/lib/data/auth';
 import { getMyCampaigns } from '@/lib/data/campaigns';
 import { matchesSearch } from '@/lib/utils/search';
 import { getParam } from '@/lib/utils/searchParams';
@@ -26,7 +25,6 @@ interface DashboardPageProps {
 }
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
-  await verifySession();
   const params = await searchParams;
   const status = CAMPAIGN_STATUSES.find((value) => value === getParam(params, 'status'));
   const search = getParam(params, 'search')?.trim();

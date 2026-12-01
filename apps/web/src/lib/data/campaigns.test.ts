@@ -2,9 +2,11 @@ import { cookies } from 'next/headers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError, apiFetch } from '@/lib/api/client';
+import { verifySession } from '@/lib/data/auth';
 import { getCampaign, getMyCampaigns } from './campaigns';
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }));
+vi.mock('@/lib/data/auth', () => ({ verifySession: vi.fn() }));
 vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
   apiFetch: { get: vi.fn() },
@@ -18,7 +20,7 @@ const mockCookie = (token?: string) => {
 
 describe('getMyCampaigns', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
   it('returns the campaigns of the GM, forwarding the session cookie', async () => {
@@ -33,22 +35,18 @@ describe('getMyCampaigns', () => {
     });
   });
 
-  it('calls the API without a cookie header when there is no session cookie', async () => {
-    mockCookie();
-    vi.mocked(apiFetch.get).mockResolvedValue([]);
+  it('checks the session before calling the API', async () => {
+    mockCookie('abc');
+    vi.mocked(verifySession).mockRejectedValue(new Error('NEXT_REDIRECT'));
 
-    await getMyCampaigns();
-
-    expect(apiFetch.get).toHaveBeenCalledWith('/campaigns?scope=mine', {
-      headers: undefined,
-      cache: 'no-store',
-    });
+    await expect(getMyCampaigns()).rejects.toThrow('NEXT_REDIRECT');
+    expect(apiFetch.get).not.toHaveBeenCalled();
   });
 });
 
 describe('getCampaign', () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     mockCookie('abc');
   });
 
@@ -69,6 +67,13 @@ describe('getCampaign', () => {
 
       expect(await getCampaign('x')).toBeNull();
     }
+  });
+
+  it('checks the session before calling the API', async () => {
+    vi.mocked(verifySession).mockRejectedValue(new Error('NEXT_REDIRECT'));
+
+    await expect(getCampaign('campaign-1')).rejects.toThrow('NEXT_REDIRECT');
+    expect(apiFetch.get).not.toHaveBeenCalled();
   });
 
   it('lets the other API errors through', async () => {
