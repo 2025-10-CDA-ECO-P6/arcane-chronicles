@@ -1,22 +1,18 @@
 import { act, renderHook } from '@testing-library/react';
-import { useRouter } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useArcane } from '@/context/ArcaneContext';
 import { ApiError, apiFetch } from '@/lib/api/client';
 
 import { useLogin } from './useLogin';
 
-vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
-vi.mock('@/context/ArcaneContext', () => ({ useArcane: vi.fn() }));
+const changeSession = vi.hoisted(() => vi.fn());
+
+vi.mock('@/hooks/auth/useSessionChange', () => ({ useSessionChange: () => changeSession }));
 vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
   apiFetch: { post: vi.fn() },
 }));
 
-const push = vi.fn();
-const refresh = vi.fn();
-const handleUser = vi.fn();
 const user = { id: '1', displayName: 'Maître Ying', email: 'mj@example.com', avatarUrl: null };
 const credentials = { email: 'mj@example.com', password: 'secret' };
 const LOCK_KEY = 'arcane-chronicles:login-locked-until';
@@ -27,16 +23,6 @@ describe('useLogin', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
-    vi.mocked(useRouter).mockReturnValue({ push, refresh } as unknown as ReturnType<
-      typeof useRouter
-    >);
-    vi.mocked(useArcane).mockReturnValue({
-      currentUser: null,
-      isAuthenticated: false,
-      handleUser,
-      isSidebarOpen: true,
-      toggleSidebar: vi.fn(),
-    });
   });
 
   it('stores the user and goes to the dashboard after a successful login', async () => {
@@ -46,9 +32,7 @@ describe('useLogin', () => {
     await act(() => result.current.login(credentials));
 
     expect(apiFetch.post).toHaveBeenCalledWith('/auth/login', credentials);
-    expect(handleUser).toHaveBeenCalledWith(user);
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns');
-    expect(refresh).toHaveBeenCalled();
+    expect(changeSession).toHaveBeenCalledWith(user, '/dashboard/campaigns');
   });
 
   it('goes back to the requested page when it is a local path', async () => {
@@ -57,7 +41,7 @@ describe('useLogin', () => {
 
     await act(() => result.current.login(credentials, '/campaigns/42?tab=quests'));
 
-    expect(push).toHaveBeenCalledWith('/campaigns/42?tab=quests');
+    expect(changeSession).toHaveBeenCalledWith(user, '/campaigns/42?tab=quests');
   });
 
   it.each([
@@ -73,7 +57,7 @@ describe('useLogin', () => {
 
     await act(() => result.current.login(credentials, target));
 
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns');
+    expect(changeSession).toHaveBeenCalledWith(user, '/dashboard/campaigns');
   });
 
   it.each([
@@ -88,8 +72,7 @@ describe('useLogin', () => {
 
     expect(result.current.error).toBe(message);
     expect(result.current.hasInvalidCredentials).toBe(status === 401);
-    expect(handleUser).not.toHaveBeenCalled();
-    expect(push).not.toHaveBeenCalled();
+    expect(changeSession).not.toHaveBeenCalled();
   });
 
   it('lets the user try again after a failed login', async () => {

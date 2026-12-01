@@ -1,14 +1,12 @@
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { useArcane } from '@/context/ArcaneContext';
+import { useSessionChange } from '@/hooks/auth/useSessionChange';
 import { ROUTES } from '@/lib/config/routes';
 import { LOGOUT_ERROR_MESSAGE } from '@/lib/messages/auth';
 import * as authService from '@/lib/services/auth';
 
 export function useLogout() {
-  const router = useRouter();
-  const { handleUser } = useArcane();
+  const changeSession = useSessionChange();
   const [error, setError] = useState<string>();
 
   const logout = async () => {
@@ -21,9 +19,7 @@ export function useLogout() {
       return false;
     }
 
-    handleUser(null);
-    router.push(ROUTES.login);
-    router.refresh();
+    changeSession(null, ROUTES.login);
     return true;
   };
 

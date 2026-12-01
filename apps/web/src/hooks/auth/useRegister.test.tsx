@@ -1,22 +1,18 @@
 import { act, renderHook } from '@testing-library/react';
-import { useRouter } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useArcane } from '@/context/ArcaneContext';
 import { ApiError, apiFetch } from '@/lib/api/client';
 
 import { useRegister } from './useRegister';
 
-vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
-vi.mock('@/context/ArcaneContext', () => ({ useArcane: vi.fn() }));
+const changeSession = vi.hoisted(() => vi.fn());
+
+vi.mock('@/hooks/auth/useSessionChange', () => ({ useSessionChange: () => changeSession }));
 vi.mock('@/lib/api/client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/client')>()),
   apiFetch: { post: vi.fn() },
 }));
 
-const push = vi.fn();
-const refresh = vi.fn();
-const handleUser = vi.fn();
 const user = { id: '1', displayName: 'Maître Ying', email: 'mj@example.com', avatarUrl: null };
 const registerValues = {
   displayName: 'Maître Ying',
@@ -28,16 +24,6 @@ const registerValues = {
 describe('useRegister', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(useRouter).mockReturnValue({ push, refresh } as unknown as ReturnType<
-      typeof useRouter
-    >);
-    vi.mocked(useArcane).mockReturnValue({
-      currentUser: null,
-      isAuthenticated: false,
-      handleUser,
-      isSidebarOpen: true,
-      toggleSidebar: vi.fn(),
-    });
   });
 
   const registration = {
@@ -109,9 +95,7 @@ describe('useRegister', () => {
 
     expect(apiFetch.post).toHaveBeenCalledWith('/auth/register', registration);
     expect(result.current.fieldErrors).toEqual({});
-    expect(handleUser).toHaveBeenCalledWith(user);
-    expect(push).toHaveBeenCalledWith('/dashboard/campaigns');
-    expect(refresh).toHaveBeenCalled();
+    expect(changeSession).toHaveBeenCalledWith(user, '/dashboard/campaigns');
   });
 
   it.each([
@@ -125,7 +109,6 @@ describe('useRegister', () => {
     await act(() => result.current.register(registerValues));
 
     expect(result.current.error).toBe(message);
-    expect(handleUser).not.toHaveBeenCalled();
-    expect(push).not.toHaveBeenCalled();
+    expect(changeSession).not.toHaveBeenCalled();
   });
 });

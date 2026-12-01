@@ -57,7 +57,7 @@ arcane-chronicles/
 │   │       ├── assets/       # polices, police d'icônes, images, vidéos
 │   │       ├── components/   # composants repris de la page « composants » de Figma (lib/ : composants génériques ; campaign/ : cartes et progression des campagnes)
 │   │       ├── hooks/        # logique React réutilisable, rangée par domaine
-│   │       │   ├── auth/     # un hook par action : useLogin (avec useLoginLock), useRegister, useLogout ; useFieldErrors partagé par les deux formulaires
+│   │       │   ├── auth/     # un hook par action : useLogin (avec useLoginLock), useRegister, useLogout ; useFieldErrors et useSessionChange partagés
 │   │       │   └── ui/       # comportements d'interface : useDisclosure (bulle), useSearchBar (recherche repliée), useFitLines (lignes qui tiennent dans un bloc), useStickyHeader (bandeau collant)
 │   │       ├── lib/
 │   │       │   ├── api/      # clients : apiFetch (client.ts), serverGet (server.ts, serveur seulement), Socket.io (socket.ts)
@@ -303,6 +303,7 @@ Un hook par action, pour que chaque composant ne charge que ce qu'il utilise :
 | `useLogout` | `UserMenu`, `LogoutButton` | `logout`, `error` |
 | `useLoginLock` | `useLogin` | Le verrou : heure de fin gardée dans le `localStorage` pour survivre à un rechargement, déblocage automatique à l'heure prévue |
 | `useFieldErrors` | `useLogin`, `useRegister` | Les erreurs par champ et leur effacement quand le champ change |
+| `useSessionChange` | `useLogin`, `useRegister`, `useLogout` | Ce qui se passe quand la session change : mise à jour du contexte, navigation vers la page suivante, puis `router.refresh()` pour que les composants serveur relisent le cookie. Une seule règle, écrite à un seul endroit |
 
 Les fonctions pures utilisées par ces hooks sont dans `lib/utils/` : `getSafeRedirect` (adresse de retour après connexion, voir [sécurité](../04-securite/securite.md)) et `toFieldErrors` (erreurs de Zod transformées en messages par champ).
 

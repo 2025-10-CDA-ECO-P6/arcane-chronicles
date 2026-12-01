@@ -1,20 +1,18 @@
 import { type LoginInput, loginSchema } from '@arcane-chronicles/shared';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import type { AuthField } from '@/types/auth';
 
-import { useArcane } from '@/context/ArcaneContext';
 import { useFieldErrors } from '@/hooks/auth/useFieldErrors';
 import { useLoginLock } from '@/hooks/auth/useLoginLock';
+import { useSessionChange } from '@/hooks/auth/useSessionChange';
 import { LOGIN_ERROR_MESSAGES, LOGIN_FIELD_MESSAGES } from '@/lib/messages/auth';
 import * as authService from '@/lib/services/auth';
 import { toFieldErrors } from '@/lib/utils/fieldErrors';
 import { getSafeRedirect } from '@/lib/utils/redirect';
 
 export function useLogin() {
-  const router = useRouter();
-  const { handleUser } = useArcane();
+  const changeSession = useSessionChange();
   const { lock, isLocked, lockedMinutes } = useLoginLock();
   const { fieldErrors, setFieldErrors, clearFieldError: clearField } = useFieldErrors();
   const [isLoading, setIsLoading] = useState(false);
@@ -49,9 +47,7 @@ export function useLogin() {
     const response = await authService.login(result.data);
 
     if (response.ok) {
-      handleUser(response.user);
-      router.push(getSafeRedirect(redirectTo, window.location.origin));
-      router.refresh();
+      changeSession(response.user, getSafeRedirect(redirectTo, window.location.origin));
       return response.user;
     }
 
