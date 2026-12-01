@@ -6,9 +6,9 @@ import { Header } from '@/components/layout/Header/Header';
 import { PageBody } from '@/components/layout/PageBody/PageBody';
 import { ArcaneProvider } from '@/context/ArcaneContext';
 
-import { getCurrentUser } from '@/lib/data/auth';
-import { SIDEBAR_COOKIE, isSidebarOpenFromCookie } from '@/lib/config/sidebar';
-import { cinzel, crimsonText, icons, inter } from '@/lib/config/fonts';
+import { getCurrentUser } from '@/data/auth';
+import { SIDEBAR_COOKIE, isSidebarOpenFromCookie } from '@/config/sidebar';
+import { cinzel, crimsonText, icons, inter } from '@/config/fonts';
 import '@/styles/globals.scss';
 
 export const metadata: Metadata = {

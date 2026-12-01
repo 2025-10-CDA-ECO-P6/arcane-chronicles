@@ -2,7 +2,7 @@ import type { LoginInput, RegisterInput } from '@arcane-chronicles/shared';
 
 import type { AuthUser, LoginResult, LogoutResult, RegisterResult } from '@/types/auth';
 
-import { ApiError, apiFetch } from '@/lib/api/client';
+import { ApiError, apiFetch } from '@/api/client';
 
 const getStatus = (error: unknown) => (error instanceof ApiError ? error.status : undefined);
 

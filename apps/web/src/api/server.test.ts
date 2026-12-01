@@ -1,12 +1,12 @@
 import { cookies } from 'next/headers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { apiFetch } from '@/lib/api/client';
+import { apiFetch } from '@/api/client';
 import { getSessionToken, serverGet } from './server';
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }));
-vi.mock('@/lib/api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/api/client')>()),
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
   apiFetch: { get: vi.fn() },
 }));
 

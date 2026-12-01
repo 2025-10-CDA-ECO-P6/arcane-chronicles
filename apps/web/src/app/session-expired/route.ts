@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 

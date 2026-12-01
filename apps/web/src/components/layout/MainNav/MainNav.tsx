@@ -5,7 +5,7 @@ import type { MainNavProps } from './MainNav.types';
 import { NavLink } from '@/components/lib/NavLink/NavLink';
 
 import { useArcane } from '@/context/ArcaneContext';
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 
 export function MainNav({ className }: MainNavProps) {
   const { isAuthenticated } = useArcane();

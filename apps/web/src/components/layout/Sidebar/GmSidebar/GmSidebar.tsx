@@ -1,8 +1,8 @@
 import { Sidebar } from '@/components/layout/Sidebar/Sidebar/Sidebar';
 import { SidebarShell } from '@/components/layout/Sidebar/SidebarShell/SidebarShell';
 
-import { getCurrentUser } from '@/lib/data/auth';
-import { getMyCampaigns } from '@/lib/data/campaigns';
+import { getCurrentUser } from '@/data/auth';
+import { getMyCampaigns } from '@/data/campaigns';
 
 export async function GmSidebar() {
   const user = await getCurrentUser();

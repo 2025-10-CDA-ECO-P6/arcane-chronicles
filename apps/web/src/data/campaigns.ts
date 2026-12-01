@@ -4,9 +4,9 @@ import { cache } from 'react';
 
 import type { CampaignDetail, CampaignSummary } from '@arcane-chronicles/shared';
 
-import { ApiError } from '@/lib/api/client';
-import { serverGet } from '@/lib/api/server';
-import { verifySession } from '@/lib/data/auth';
+import { ApiError } from '@/api/client';
+import { serverGet } from '@/api/server';
+import { verifySession } from '@/data/auth';
 
 export const getMyCampaigns = cache(async () => {
   await verifySession();

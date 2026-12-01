@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { PageHeader } from '@/components/lib/PageHeader/PageHeader';
 
-import { getCampaign } from '@/lib/data/campaigns';
+import { getCampaign } from '@/data/campaigns';
 import campaignDefaultImage from '@/assets/images/background-campagne-desktop.webp';
 
 interface CampaignPageProps {

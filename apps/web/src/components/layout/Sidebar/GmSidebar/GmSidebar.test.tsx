@@ -7,11 +7,11 @@ import type { SidebarShellProps } from '@/components/layout/Sidebar/SidebarShell
 
 import { GmSidebar } from './GmSidebar';
 
-import { getCurrentUser } from '@/lib/data/auth';
-import { getMyCampaigns } from '@/lib/data/campaigns';
+import { getCurrentUser } from '@/data/auth';
+import { getMyCampaigns } from '@/data/campaigns';
 
-vi.mock('@/lib/data/auth', () => ({ getCurrentUser: vi.fn() }));
-vi.mock('@/lib/data/campaigns', () => ({ getMyCampaigns: vi.fn() }));
+vi.mock('@/data/auth', () => ({ getCurrentUser: vi.fn() }));
+vi.mock('@/data/campaigns', () => ({ getMyCampaigns: vi.fn() }));
 vi.mock('@/components/layout/Sidebar/SidebarShell/SidebarShell', () => ({
   SidebarShell: ({ children }: SidebarShellProps) => <aside>{children}</aside>,
 }));

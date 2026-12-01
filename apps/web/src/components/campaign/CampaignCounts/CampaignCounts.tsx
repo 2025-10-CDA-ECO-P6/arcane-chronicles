@@ -1,8 +1,8 @@
 import type { CampaignSummary } from '@arcane-chronicles/shared';
-import type { QuantityLabels } from '@/lib/utils/format';
+import type { QuantityLabels } from '@/utils/format';
 import type { CampaignCountsProps } from './CampaignCounts.types';
 
-import { formatQuantity } from '@/lib/utils/format';
+import { formatQuantity } from '@/utils/format';
 import styles from './CampaignCounts.module.scss';
 
 interface CountDisplay extends QuantityLabels {

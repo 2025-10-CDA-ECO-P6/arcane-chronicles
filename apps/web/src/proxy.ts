@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 
 const GM_ROUTES = [ROUTES.gmSpace];
 const GUEST_ONLY_ROUTES = [ROUTES.login, ROUTES.register];

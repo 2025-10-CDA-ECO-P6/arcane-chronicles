@@ -30,7 +30,7 @@ Dans un `.module.scss`, on importe ce dont on a besoin :
 
 ## Polices
 
-Cinzel et Inter sont des **polices variables** (`apps/web/src/assets/fonts/Cinzel-Variable.ttf` et `Inter-Variable.ttf`) : un seul fichier par police couvre toutes les graisses. Crimson Text n'est disponible qu'en Regular (`CrimsonText-Regular.ttf`) : un gras ou un italique serait simulé par le navigateur, il faut ajouter les fichiers correspondants si les maquettes en utilisent. Toutes sont chargées localement avec `next/font/local` (`apps/web/src/lib/config/fonts.ts`), sans appel à un service externe, et exposées en variables CSS : `--font-cinzel`, `--font-inter`, `--font-crimson-text`. Le fichier Figma définit aussi un style de texte **Body** dans la bibliothèque d'équipe.
+Cinzel et Inter sont des **polices variables** (`apps/web/src/assets/fonts/Cinzel-Variable.ttf` et `Inter-Variable.ttf`) : un seul fichier par police couvre toutes les graisses. Crimson Text n'est disponible qu'en Regular (`CrimsonText-Regular.ttf`) : un gras ou un italique serait simulé par le navigateur, il faut ajouter les fichiers correspondants si les maquettes en utilisent. Toutes sont chargées localement avec `next/font/local` (`apps/web/src/config/fonts.ts`), sans appel à un service externe, et exposées en variables CSS : `--font-cinzel`, `--font-inter`, `--font-crimson-text`. Le fichier Figma définit aussi un style de texte **Body** dans la bibliothèque d'équipe.
 
 ## Unités
 
@@ -312,7 +312,7 @@ Chaque module coupe ses animations quand l'utilisateur demande moins d'animation
 | Fichiers | `apps/web/src/assets/fonts/icons/Arcane-chronicle.woff` (web), `.ttf` et `.otf` |
 | Source IcoMoon | `apps/web/src/assets/fonts/icons/arcane-chronicles.icomoon.json` : projet complet, à réimporter dans IcoMoon pour ajouter ou modifier des icônes |
 | Nombre d'icônes | 84 glyphes, codes Unicode privés `U+F000` à `U+F053` |
-| Chargement | `next/font/local` (`apps/web/src/lib/config/fonts.ts`), variable CSS `--font-icons` utilisée par le mixin et les classes, `display: block` pour ne jamais afficher de caractère de repli |
+| Chargement | `next/font/local` (`apps/web/src/config/fonts.ts`), variable CSS `--font-icons` utilisée par le mixin et les classes, `display: block` pour ne jamais afficher de caractère de repli |
 | Noms | ceux d'IcoMoon sans le préfixe du jeu d'origine (`game-icons_open-chest` → `open-chest`), sauf en cas de doublon (`icon-park-outline-close`, `material-symbols-light-close`) |
 | Taille et couleur | l'icône prend la couleur (`color`) et la taille (`font-size`) du texte, donc les variables de couleur de la charte |
 | Accessibilité | le contenu d'un `::before` peut être lu par les lecteurs d'écran : le mixin écrit `content: "…" / ""` (texte alternatif vide) pour que l'icône soit ignorée ; sur une balise dédiée, ajouter aussi `aria-hidden="true"` ; une icône porteuse de sens (bouton sans texte, statut) doit avoir son équivalent textuel : texte dans un `<span class="sr-only">` (classe globale, ou mixin `visually-hidden` dans un `.module.scss`), lu par les lecteurs d'écran mais invisible à l'écran |
@@ -609,7 +609,7 @@ L'état d'erreur passe par l'attribut `aria-invalid` et non par une classe : il 
 - **une barre de progression** (composant [`ProgressBar`](#barre-de-progression)) : sa longueur suit le nombre de règles respectées sur 5 ; elle est `--hostile-color` tant qu'il en manque une et passe en `--primary-color` quand le mot de passe est valable. Elle n'a pas de `label` : elle est donc masquée aux lecteurs d'écran, qui ont le résumé décrit plus bas ;
 - **un bouton rond avec une icône** (`question-light` en attendant une icône « info » dans la police d'icônes) qui ouvre une petite bulle au-dessus du bouton avec les règles : `✓` en `--primary-color` si la règle est respectée, `✗` en `--hostile-color` sinon. L'état est aussi écrit pour les lecteurs d'écran (« respectée », « non respectée ») : la couleur seule ne suffit pas (WCAG 1.4.1). Le bouton porte `aria-expanded` et `aria-controls` ; la bulle se ferme avec Échap ou un clic ailleurs.
 
-Les règles et leurs libellés sont dans `apps/web/src/lib/utils/passwordRules.ts` (`checkPasswordRules(password)` renvoie chaque règle avec `isMet`). Elles s'appuient sur les constantes de `packages/shared` (`PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH`, `PASSWORD_PATTERNS`) : ce sont les mêmes que celles du schéma Zod vérifié par l'API, il n'y a qu'un endroit à modifier.
+Les règles et leurs libellés sont dans `apps/web/src/utils/passwordRules.ts` (`checkPasswordRules(password)` renvoie chaque règle avec `isMet`). Elles s'appuient sur les constantes de `packages/shared` (`PASSWORD_MIN_LENGTH`, `PASSWORD_MAX_LENGTH`, `PASSWORD_PATTERNS`) : ce sont les mêmes que celles du schéma Zod vérifié par l'API, il n'y a qu'un endroit à modifier.
 
 La bulle est un composant [`Toggletip`](#bulle-dinformation-toggletip), ouvert vers le haut (`placement="top"`) pour ne pas recouvrir le bouton d'envoi.
 
@@ -816,7 +816,7 @@ Composant React `FilterBadge` (`apps/web/src/components/lib/ui/FilterBadge/`) : 
 | Prop | Rôle |
 |---|---|
 | `label` | texte du badge |
-| `href` | adresse filtrée, construite avec `buildUrl` (`lib/utils/searchParams.ts`) |
+| `href` | adresse filtrée, construite avec `buildUrl` (`utils/searchParams.ts`) |
 | `count` | nombre d'éléments correspondant au filtre, affiché après le texte (facultatif) |
 | `isActive` | filtre en cours : badge rempli de `--primary-color`, et `aria-current="true"` pour les lecteurs d'écran |
 | `className` | classe ajoutée |
@@ -882,7 +882,7 @@ C'est un formulaire en `GET` envoyé à `pathname`. Avec JavaScript, `onSubmit` 
 
 Quand la place manque, seul le bouton rond est affiché. Le repliement dépend de la largeur de la toolbar et non de celle de l'écran : `@container (max-width: 66rem)`, `FilterToolbar` étant un conteneur. Il s'applique aussi dans tous les cas sur mobile (`until(m)`, sous 768px), et sur desktop quand la sidebar ouverte réduit la place. Les deux conditions incluent le même mixin local `_collapsed`, pour ne pas recopier le bloc (le CSS ne sait pas écrire « `@container` ou `@media` » en une seule condition). La taille du bouton, elle, dépend de l'écran (variable `--search-button-size`) : 3,2rem sans bordure sur desktop, 3,6rem avec une bordure sur mobile (`until(m)`), plus confortable au doigt. Fermé, le champ a la taille du bouton et se cache derrière lui ; au premier clic, il s'allonge vers la gauche depuis le bouton jusqu'à couvrir toute la largeur de son conteneur (`100cqi` : `FilterToolbar` est un conteneur, `container-type: inline-size`) et reçoit le focus. Pendant qu'il est ouvert, la barre porte `data-open` : `FilterToolbar` s'en sert (`:has([data-open])`) pour cacher le select dès l'ouverture (et ne le réafficher qu'une fois la pilule rétractée) : sinon ses angles dépasseraient autour de l'extrémité arrondie de la pilule pendant qu'elle glisse. Une fois ouvert, un clic sur la loupe ou Entrée lance la recherche. Échap le referme et rend le focus au bouton, tout comme un clic en dehors, même avec une recherche active : on n'est jamais bloqué sur la barre ouverte. Cette logique est dans le hook `useSearchBar` (`apps/web/src/hooks/ui/`), construit sur `useDisclosure`. Au chargement d'une page qui a une recherche active, la barre est ouverte (`useDisclosure(true)`), pour montrer ce qui est cherché. Fermée avec une recherche active (classe `search-bar--active`), la loupe est remplie, pour signaler que la liste est filtrée. Fermé, il est en `visibility: hidden` : on ne peut pas y arriver avec Tab. Pour savoir si la barre est repliable, le hook lit au moment du clic la variable CSS `--search-bar-collapsible`, posée à `1` par le mixin `_collapsed` : c'est le CSS seul qui décide (media query et container query), sans recopier ses seuils en TypeScript. Une container query n'a d'ailleurs pas d'équivalent en JavaScript. Repliable et fermée, le premier clic sur la loupe ouvre le champ sans chercher. Non repliable (barre toujours complète), un clic sur la loupe ou Entrée lance la recherche tout de suite ; un champ vide ramène à toutes les campagnes. Ce comportement demande du JavaScript : le composant est un composant client (`'use client'`).
 
-La page compare la recherche au titre et à la description avec `matchesSearch` (`lib/utils/search.ts`), qui ignore les majuscules, les accents et le style d'apostrophe : « l'ile » trouve « L’Île ».
+La page compare la recherche au titre et à la description avec `matchesSearch` (`utils/search.ts`), qui ignore les majuscules, les accents et le style d'apostrophe : « l'ile » trouve « L’Île ».
 
 ```tsx
 <SearchBar
@@ -1111,7 +1111,7 @@ Le `<body>` porte une classe qui dépend de la page affichée. Elle sert à donn
 
 Les segments de l'adresse sont joints par des tirets, puis suivis de `-index`. Un segment qui est un paramètre de la route (un identifiant, un slug) devient `details` : `/campaigns/42` et `/campaigns/7` sont la même page avec d'autres données, elles ont donc la même classe.
 
-La classe est calculée par `getPageClassName(pathname, params)` (`apps/web/src/lib/utils/pageClassName.ts`) et posée par le composant client `PageBody`, qui rend le `<body>` dans `app/layout.tsx`. Il lit l'adresse avec `usePathname()` et `useParams()` : la classe est donc déjà dans le HTML rendu par le serveur (pas de saut à l'affichage) et se met à jour à chaque navigation, alors que le layout racine, lui, n'est pas rendu à nouveau.
+La classe est calculée par `getPageClassName(pathname, params)` (`apps/web/src/utils/pageClassName.ts`) et posée par le composant client `PageBody`, qui rend le `<body>` dans `app/layout.tsx`. Il lit l'adresse avec `usePathname()` et `useParams()` : la classe est donc déjà dans le HTML rendu par le serveur (pas de saut à l'affichage) et se met à jour à chaque navigation, alors que le layout racine, lui, n'est pas rendu à nouveau.
 
 Dans un `.module.scss`, la classe se cible avec `:global()`, puisqu'elle n'appartient à aucun module :
 

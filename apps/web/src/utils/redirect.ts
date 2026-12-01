@@ -1,4 +1,4 @@
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 
 export const DEFAULT_REDIRECT = ROUTES.campaigns;
 

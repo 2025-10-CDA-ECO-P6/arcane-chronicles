@@ -6,7 +6,7 @@ import type { FilterSelectProps } from './FilterSelect.types';
 import { NavigationLoader } from '@/components/lib/ui/NavigationLoader/NavigationLoader';
 
 import { useNavigationLoader } from '@/hooks/ui/useNavigationLoader';
-import { buildUrl, getParam } from '@/lib/utils/searchParams';
+import { buildUrl, getParam } from '@/utils/searchParams';
 
 const withCount = (label: string, count?: number) =>
   count === undefined ? label : `${label} (${count})`;

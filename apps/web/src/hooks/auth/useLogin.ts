@@ -6,10 +6,10 @@ import type { AuthField } from '@/types/auth';
 import { useFieldErrors } from '@/hooks/auth/useFieldErrors';
 import { useLoginLock } from '@/hooks/auth/useLoginLock';
 import { useSessionChange } from '@/hooks/auth/useSessionChange';
-import { LOGIN_ERROR_MESSAGES, LOGIN_FIELD_MESSAGES } from '@/lib/messages/auth';
-import * as authService from '@/lib/services/auth';
-import { toFieldErrors } from '@/lib/utils/fieldErrors';
-import { getSafeRedirect } from '@/lib/utils/redirect';
+import { LOGIN_ERROR_MESSAGES, LOGIN_FIELD_MESSAGES } from '@/messages/auth';
+import * as authService from '@/services/auth';
+import { toFieldErrors } from '@/utils/fieldErrors';
+import { getSafeRedirect } from '@/utils/redirect';
 
 export function useLogin() {
   const changeSession = useSessionChange();

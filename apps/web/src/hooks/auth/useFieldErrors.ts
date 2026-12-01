@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import type { AuthField, AuthFieldErrors } from '@/types/auth';
 
-import { PASSWORD_MISMATCH_MESSAGE } from '@/lib/messages/auth';
+import { PASSWORD_MISMATCH_MESSAGE } from '@/messages/auth';
 
 export function useFieldErrors() {
   const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});

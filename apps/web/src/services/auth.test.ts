@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiFetch } from '@/lib/api/client';
+import { ApiError, apiFetch } from '@/api/client';
 
 import { login, logout, register } from './auth';
 
-vi.mock('@/lib/api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/api/client')>()),
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
   apiFetch: { post: vi.fn() },
 }));
 

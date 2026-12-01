@@ -10,7 +10,7 @@ import { UserMenu } from '@/components/layout/UserMenu/UserMenu';
 import { Button } from '@/components/lib/Button/Button';
 
 import { useArcane } from '@/context/ArcaneContext';
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 import logo from '@/assets/images/logo-emblem.webp';
 import styles from './Header.module.scss';
 

@@ -1,7 +1,7 @@
 import { AuthHeader } from '@/components/auth/AuthHeader/AuthHeader';
 import { RegisterForm } from '@/components/forms/RegisterForm/RegisterForm';
 
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 
 export default function RegisterPage() {
   return (

@@ -5,9 +5,9 @@ import { cache } from 'react';
 
 import type { AuthUser } from '@/types/auth';
 
-import { ApiError } from '@/lib/api/client';
-import { getSessionToken, serverGet } from '@/lib/api/server';
-import { ROUTES } from '@/lib/config/routes';
+import { ApiError } from '@/api/client';
+import { getSessionToken, serverGet } from '@/api/server';
+import { ROUTES } from '@/config/routes';
 
 type Session =
   | { user: AuthUser; status: 'accepted' }

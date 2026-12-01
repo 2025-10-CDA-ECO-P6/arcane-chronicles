@@ -9,10 +9,10 @@ import {
   PASSWORD_MISMATCH_MESSAGE,
   REGISTER_ERROR_MESSAGES,
   REGISTER_FIELD_MESSAGES,
-} from '@/lib/messages/auth';
-import * as authService from '@/lib/services/auth';
-import { toFieldErrors } from '@/lib/utils/fieldErrors';
-import { DEFAULT_REDIRECT } from '@/lib/utils/redirect';
+} from '@/messages/auth';
+import * as authService from '@/services/auth';
+import { toFieldErrors } from '@/utils/fieldErrors';
+import { DEFAULT_REDIRECT } from '@/utils/redirect';
 
 export function useRegister() {
   const changeSession = useSessionChange();

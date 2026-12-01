@@ -10,8 +10,8 @@ import { FitText } from '@/components/lib/ui/FitText/FitText';
 import { Tag } from '@/components/lib/ui/Tag/Tag';
 
 import { CAMPAIGN_STATUS_DISPLAY } from '@/components/campaign/campaignStatus';
-import { formatDate } from '@/lib/utils/format';
-import { ROUTES } from '@/lib/config/routes';
+import { formatDate } from '@/utils/format';
+import { ROUTES } from '@/config/routes';
 import campaignDefaultImage from '@/assets/images/background-campagne-desktop.webp';
 import styles from './CampaignCard.module.scss';
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SearchParams } from '@/lib/utils/searchParams';
+import type { SearchParams } from '@/utils/searchParams';
 
 export interface FilterOption {
   value: string;

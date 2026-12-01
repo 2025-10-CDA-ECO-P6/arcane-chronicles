@@ -1,15 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiFetch } from '@/lib/api/client';
+import { ApiError, apiFetch } from '@/api/client';
 
 import { useLogin } from './useLogin';
 
 const changeSession = vi.hoisted(() => vi.fn());
 
 vi.mock('@/hooks/auth/useSessionChange', () => ({ useSessionChange: () => changeSession }));
-vi.mock('@/lib/api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/api/client')>()),
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
   apiFetch: { post: vi.fn() },
 }));
 

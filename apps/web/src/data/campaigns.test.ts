@@ -1,14 +1,14 @@
 import { cookies } from 'next/headers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError, apiFetch } from '@/lib/api/client';
-import { verifySession } from '@/lib/data/auth';
+import { ApiError, apiFetch } from '@/api/client';
+import { verifySession } from '@/data/auth';
 import { getCampaign, getMyCampaigns } from './campaigns';
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }));
-vi.mock('@/lib/data/auth', () => ({ verifySession: vi.fn() }));
-vi.mock('@/lib/api/client', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/api/client')>()),
+vi.mock('@/data/auth', () => ({ verifySession: vi.fn() }));
+vi.mock('@/api/client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/api/client')>()),
   apiFetch: { get: vi.fn() },
 }));
 

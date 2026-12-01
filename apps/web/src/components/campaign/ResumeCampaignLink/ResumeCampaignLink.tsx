@@ -5,7 +5,7 @@ import type { ResumeCampaignLinkProps } from './ResumeCampaignLink.types';
 
 import { ProgressBar } from '@/components/lib/ui/progress-bar/ProgressBar/ProgressBar';
 
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 import campaignDefaultImage from '@/assets/images/background-campagne-mobile.webp';
 import styles from './ResumeCampaignLink.module.scss';
 

@@ -10,7 +10,7 @@ import { NavigationLoader } from '@/components/lib/ui/NavigationLoader/Navigatio
 
 import { useNavigationLoader } from '@/hooks/ui/useNavigationLoader';
 import { useSearchBar } from '@/hooks/ui/useSearchBar';
-import { buildUrl, getParam } from '@/lib/utils/searchParams';
+import { buildUrl, getParam } from '@/utils/searchParams';
 import styles from './SearchBar.module.scss';
 
 export function SearchBar({

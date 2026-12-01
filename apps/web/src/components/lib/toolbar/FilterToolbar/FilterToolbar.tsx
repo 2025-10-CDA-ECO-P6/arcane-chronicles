@@ -3,7 +3,7 @@ import type { FilterToolbarProps } from './FilterToolbar.types';
 import { FilterSelect } from '@/components/lib/ui/FilterSelect/FilterSelect';
 import { FilterBadge } from '@/components/lib/ui/FilterBadge/FilterBadge';
 
-import { buildUrl, getParam } from '@/lib/utils/searchParams';
+import { buildUrl, getParam } from '@/utils/searchParams';
 import styles from './FilterToolbar.module.scss';
 
 export function FilterToolbar({

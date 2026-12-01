@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
 import { useSessionChange } from '@/hooks/auth/useSessionChange';
-import { ROUTES } from '@/lib/config/routes';
-import { LOGOUT_ERROR_MESSAGE } from '@/lib/messages/auth';
-import * as authService from '@/lib/services/auth';
+import { ROUTES } from '@/config/routes';
+import { LOGOUT_ERROR_MESSAGE } from '@/messages/auth';
+import * as authService from '@/services/auth';
 
 export function useLogout() {
   const changeSession = useSessionChange();

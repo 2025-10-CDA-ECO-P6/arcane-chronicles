@@ -1,7 +1,7 @@
 import { AuthHeader } from '@/components/auth/AuthHeader/AuthHeader';
 import { LoginForm } from '@/components/forms/LoginForm/LoginForm';
 
-import { ROUTES } from '@/lib/config/routes';
+import { ROUTES } from '@/config/routes';
 
 interface LoginPageProps {
   searchParams: Promise<{ redirect?: string | string[] }>;
