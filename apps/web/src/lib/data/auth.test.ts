@@ -53,6 +53,13 @@ describe('getCurrentUser', () => {
 
     expect(await getCurrentUser()).toBeNull();
   });
+
+  it('returns null instead of failing when the API cannot be reached', async () => {
+    mockCookie('valid');
+    vi.mocked(apiFetch.get).mockRejectedValue(new Error('network'));
+
+    expect(await getCurrentUser()).toBeNull();
+  });
 });
 
 describe('verifySession', () => {
