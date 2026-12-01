@@ -56,8 +56,16 @@ arcane-chronicles/
 │   │       ├── app/          # routes (App Router)
 │   │       ├── assets/       # polices, police d'icônes, images, vidéos
 │   │       ├── components/   # composants repris de la page « composants » de Figma (lib/ : composants génériques ; campaign/ : cartes et progression des campagnes)
-│   │       ├── hooks/        # logique réutilisable (useAuth : connexion, inscription, déconnexion, erreurs de formulaire ; useDisclosure : ouverture d'une bulle ; useSearchBar : ouverture de la barre de recherche repliée ; useFitLines : nombre de lignes qui tiennent dans un bloc)
-│   │       ├── lib/          # client API (apiFetch, serverGet), session (auth), campagnes, formats (dates, quantités), paramètres d'adresse (buildUrl), recherche (matchesSearch), client Socket.io, polices, règles du mot de passe, classe de page
+│   │       ├── hooks/        # logique React réutilisable, rangée par domaine
+│   │       │   ├── auth/     # un hook par action : useLogin (avec useLoginLock), useRegister, useLogout ; useFieldErrors partagé par les deux formulaires
+│   │       │   └── ui/       # comportements d'interface : useDisclosure (bulle), useSearchBar (recherche repliée), useFitLines (lignes qui tiennent dans un bloc), useStickyHeader (bandeau collant)
+│   │       ├── lib/
+│   │       │   ├── api/      # clients : apiFetch (client.ts), serverGet (server.ts, serveur seulement), Socket.io (socket.ts)
+│   │       │   ├── data/     # couche d'accès aux données (DAL), serveur seulement : session (auth.ts), campagnes (campaigns.ts)
+│   │       │   ├── services/ # actions côté client : connexion, inscription, déconnexion (auth.ts)
+│   │       │   ├── messages/ # textes affichés à l'utilisateur, par domaine (auth.ts)
+│   │       │   ├── utils/    # fonctions pures : formats, recherche, paramètres d'adresse, règles du mot de passe, classe de page, redirection sûre, erreurs de champ, campagnes à reprendre
+│   │       │   └── config/   # polices (next/font), cookie de la sidebar
 │   │       └── styles/       # design system : variables, mixins, animations, classes globales
 │   └── api/                  # Express + Socket.io
 │       ├── Dockerfile
@@ -210,12 +218,12 @@ sequenceDiagram
 | Joueur | Entrée par code, fiche (profil, inventaire, compétences, quêtes, carte), combat | Rendu client, mobile 350–375 px |
 
 - Styles en `.module.scss`, variables de couleur de la [charte](maquettes/brand.md), variables, mixins et classes globales du [design system](design-system.md).
-- Polices et police d'icônes chargées depuis `apps/web/src/assets/fonts`.
+- Polices et police d'icônes chargées depuis `apps/web/src/assets/fonts` par `lib/config/fonts.ts`. Avec `next/font/local`, le chemin `src` doit être relatif au fichier qui appelle `localFont` (l'alias `@/` n'est pas accepté). Il casse si l'on déplace ce fichier, et seul le build le signale : ni les tests ni le typecheck ne lisent ces chemins.
 - Glisser-déposer du lobby avec `@dnd-kit/core`.
 
 ### Appels à l'API
 
-Tous les appels REST passent par `apiFetch` (`apps/web/src/lib/api.ts`) : une méthode par verbe HTTP, qui préfixe `/api`, envoie les cookies (authentification) et convertit la réponse.
+Tous les appels REST passent par `apiFetch` (`apps/web/src/lib/api/client.ts`) : une méthode par verbe HTTP, qui préfixe `/api`, envoie les cookies (authentification) et convertit la réponse.
 
 ```ts
 const { data } = await apiFetch.get<{ data: Campaign[] }>('/campaigns');
@@ -240,9 +248,63 @@ await apiFetch.delete(`/campaigns/${id}`);
 
 Le dernier argument (`options`) accepte les options de `fetch` : en-têtes supplémentaires, `signal` pour annuler une requête, options de cache de Next.js.
 
-Dans un composant serveur (page, layout), le navigateur n'est pas là pour joindre le cookie de session : les lectures passent par `serverGet` (`apps/web/src/lib/serverApi.ts`), qui lit le cookie `token` de la requête avec `cookies()` de Next, le transmet à l'API et désactive le cache (`no-store`). Ce fichier est séparé de `api.ts`, car `cookies()` n'existe que côté serveur et `api.ts` est aussi importé par des composants client (`useAuth`). Les fonctions de chaque ressource s'appuient dessus : `getSession` (`lib/auth.ts`), `getMyCampaigns` et `getCampaign` (`lib/campaigns.ts`, qui renvoie `null` sur un 404 ou un 422 pour que la page affiche `notFound()`).
+Dans un composant serveur (page, layout), le navigateur n'est pas là pour joindre le cookie de session : les lectures passent par `serverGet` (`apps/web/src/lib/api/server.ts`), qui lit le cookie `token` de la requête avec `cookies()` de Next, le transmet à l'API et désactive le cache (`no-store`). Ce fichier est séparé de `client.ts`, car `cookies()` n'existe que côté serveur et `client.ts` est aussi importé par du code client (le service d'authentification).
 
-Le temps réel passe par le client Socket.io (`apps/web/src/lib/socket.ts`), sur la même adresse sans préfixe `/api`.
+Le temps réel passe par le client Socket.io (`apps/web/src/lib/api/socket.ts`), sur la même adresse sans préfixe `/api`.
+
+### Accès aux données (DAL)
+
+Les pages et layouts ne lisent jamais l'API directement : ils appellent les fonctions de `lib/data/`, la **couche d'accès aux données** (*Data Access Layer*, recommandée par la documentation de Next). Chaque fonction :
+
+1. **vérifie la session** avec `verifySession()` ;
+2. **appelle l'API** avec `serverGet` ;
+3. **mémoïse son résultat** pendant le rendu d'une requête, avec `cache` de React.
+
+| Fonction | Fichier | Rôle |
+|---|---|---|
+| `getCurrentUser()` | `data/auth.ts` | L'utilisateur connecté, ou `null`. Ne redirige jamais : pour les pages publiques et les layouts, qui adaptent seulement l'affichage. |
+| `verifySession()` | `data/auth.ts` | L'utilisateur connecté, sinon redirection : vers `/login` sans cookie, vers `/session-expired` si l'API refuse le jeton. Si l'API ne répond pas, une erreur est levée au lieu de déconnecter l'utilisateur. |
+| `getMyCampaigns()` | `data/campaigns.ts` | Les campagnes du MJ (`verifySession`, puis `GET /campaigns?scope=mine`). |
+| `getCampaign(id)` | `data/campaigns.ts` | Le détail d'une campagne, ou `null` sur un 404 ou un 422 (la page affiche alors `notFound()`). |
+
+Les deux fonctions de session s'appuient sur `getSession`, elle aussi dans `cache` : le layout racine, le layout MJ et la page partagent un seul appel à `GET /auth/me` par requête, même si chacun appelle `getCurrentUser` ou `verifySession`. Les pages n'ont donc aucune vérification à écrire : demander des données suffit à vérifier la session.
+
+**Défense en profondeur**
+
+| Niveau | Ce qu'il vérifie | Peut-il être contourné ? |
+|---|---|---|
+| `proxy.ts` | La date d'expiration lue dans le jeton, sans appel réseau, pour rediriger tôt (avec `?redirect=`) | Oui (faux jeton) : c'est un confort |
+| DAL (`lib/data/`) | La session auprès de l'API, avant chaque lecture | Non : c'est la vérification côté front |
+| API | Le jeton et les droits sur chaque ressource | Non : c'est elle qui fait foi |
+| Pages et layouts | Rien : ils affichent ce que le DAL renvoie | — |
+
+La vérification n'est pas faite dans les layouts : Next ne les exécute pas de nouveau quand on navigue entre les pages qu'ils entourent, donc une page pourrait s'afficher sans contrôle.
+
+**`server-only`** : `lib/data/*` et `lib/api/server.ts` commencent par `import 'server-only'`. Si un composant client les importe, le build échoue (« 'server-only' cannot be imported from a Client Component module ») : le code serveur et le cookie ne peuvent pas partir par erreur dans le navigateur. Dans Vitest, un alias remplace ce paquet par un fichier vide (`vitest.config.ts`).
+
+**Limite des tests** : hors du rendu de React, `cache` ne mémoïse rien. Les tests vérifient donc ce que fait chaque fonction (session vérifiée, appel envoyé, `null` sur 404), mais pas le partage d'un appel entre le layout et la page.
+
+### Authentification côté client
+
+La connexion, l'inscription et la déconnexion sont réparties en trois couches, chacune avec un seul rôle.
+
+| Couche | Fichier | Rôle |
+|---|---|---|
+| Service | `lib/services/auth.ts` | Appelle l'API et traduit la réponse HTTP en résultat typé : `{ ok: true, user }` ou `{ ok: false, reason }`. Par exemple, 401 donne `invalid-credentials`, 409 `email-taken`, 429 `rate-limited` (avec `retryAfter` en secondes). Il ne connaît ni React, ni le routeur, ni les textes. |
+| Messages | `lib/messages/auth.ts` | Les textes en français : un message par champ, un message par `reason`. |
+| Hooks | `hooks/auth/` | L'état de l'écran : validation Zod du formulaire, erreurs, chargement, verrou après trop de tentatives, mise à jour du contexte et navigation. |
+
+Un hook par action, pour que chaque composant ne charge que ce qu'il utilise :
+
+| Hook | Utilisé par | Renvoie |
+|---|---|---|
+| `useLogin` | `LoginForm` | `login`, `error`, `fieldErrors`, `clearFieldError`, `hasInvalidCredentials`, `isLocked`, `lockedMinutes` |
+| `useRegister` | `RegisterForm` | `register`, `isLoading`, `error`, `fieldErrors`, `clearFieldError` |
+| `useLogout` | `UserMenu`, `LogoutButton` | `logout`, `error` |
+| `useLoginLock` | `useLogin` | Le verrou : heure de fin gardée dans le `localStorage` pour survivre à un rechargement, déblocage automatique à l'heure prévue |
+| `useFieldErrors` | `useLogin`, `useRegister` | Les erreurs par champ et leur effacement quand le champ change |
+
+Les fonctions pures utilisées par ces hooks sont dans `lib/utils/` : `getSafeRedirect` (adresse de retour après connexion, voir [sécurité](../04-securite/securite.md)) et `toFieldErrors` (erreurs de Zod transformées en messages par champ).
 
 ### Espace MJ : layout et sidebar
 
@@ -250,15 +312,15 @@ Les pages du MJ (`app/(gm)/`) partagent un layout, `app/(gm)/layout.tsx`, qui af
 
 | Élément | Rendu | Rôle |
 |---|---|---|
-| `(gm)/layout.tsx` | serveur | Récupère le MJ (`getCurrentUser`) et ses campagnes (`getMyCampaigns`), puis les passe à la sidebar. Sans session valide, il n'affiche pas de sidebar et ne demande pas les campagnes : c'est la page qui redirige vers la connexion. |
+| `(gm)/layout.tsx` | serveur | Récupère le MJ (`getCurrentUser`) et ses campagnes (`getMyCampaigns`), puis les passe à la sidebar. Sans session valide, il n'affiche pas de sidebar et ne demande pas les campagnes : c'est la page qui redirige vers la connexion, puisque ses données passent par le DAL (`verifySession`). |
 | `SidebarShell` | client | La coque (`<aside id="gm-sidebar">`) : elle lit l'état ouvert ou fermé dans `ArcaneContext` et anime l'ouverture. |
 | `Sidebar` et ses blocs | serveur | Le contenu, passé à la coque en `children` : profil, « Reprendre », « Mon atelier ». |
 
-Un layout ne peut pas passer de props à sa page : la page des campagnes appelle donc elle aussi `getMyCampaigns`. Les deux appels ne coûtent qu'une requête à l'API, car `getMyCampaigns` et `getSession` sont enveloppées dans `cache` de React, qui garde le résultat pendant le rendu d'une même requête.
+Un layout ne peut pas passer de props à sa page : la page des campagnes appelle donc elle aussi `getMyCampaigns`. Les deux appels ne coûtent qu'une requête à l'API, car `getMyCampaigns` et `getSession` sont enveloppées dans `cache` de React (comme `getCampaign`), qui garde le résultat pendant le rendu d'une même requête.
 
 Seule la coque est un composant client : elle a besoin du contexte et d'un état. Le contenu reste rendu côté serveur, sans JavaScript envoyé au navigateur pour l'afficher. Un composant client peut afficher des composants serveur reçus en `children` ; s'il les importait lui-même, ils deviendraient des composants client.
 
-**État ouvert ou fermé** : `isSidebarOpen` et `toggleSidebar` dans `ArcaneContext`, que le bouton du `Header` utilise (affiché seulement dans l'espace MJ, avec `aria-expanded` et `aria-controls="gm-sidebar"`). L'état est gardé dans un cookie `sidebar` (`open` ou `closed`, un an, `SameSite=Lax`, fonctions dans `lib/sidebar.ts`), que le layout racine lit avec `cookies()` pour initialiser le contexte. Le serveur rend donc directement la sidebar dans le bon état. Avec le `localStorage`, que seul le navigateur peut lire, la page s'afficherait d'abord ouverte, puis se refermerait au chargement du JavaScript.
+**État ouvert ou fermé** : `isSidebarOpen` et `toggleSidebar` dans `ArcaneContext`, que le bouton du `Header` utilise (affiché seulement dans l'espace MJ, avec `aria-expanded` et `aria-controls="gm-sidebar"`). L'état est gardé dans un cookie `sidebar` (`open` ou `closed`, un an, `SameSite=Lax`, fonctions dans `lib/config/sidebar.ts`), que le layout racine lit avec `cookies()` pour initialiser le contexte. Le serveur rend donc directement la sidebar dans le bon état. Avec le `localStorage`, que seul le navigateur peut lire, la page s'afficherait d'abord ouverte, puis se refermerait au chargement du JavaScript.
 
 **Mise à jour des données** : la sidebar est rendue côté serveur, elle ne se met pas à jour seule. Quand les futurs formulaires modifieront une campagne (titre, statut, image), il faudra demander à Next de refaire le rendu serveur : `router.refresh()` côté client, ou `revalidatePath()` dans une action serveur. La page n'est pas rechargée : seules les données changent, et l'état des composants client (sidebar ouverte, recherche en cours) est gardé.
 
