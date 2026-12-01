@@ -1,0 +1,26 @@
+@mixin separator(
+  $direction: vertical,
+  $position: after,
+  $color: var(--border-color),
+  $thickness: 0.1rem
+) {
+  @if $position != before and $position != after {
+    @error "separator: $position must be before or after, not '#{$position}'.";
+  }
+
+  &::#{$position} {
+    content: '';
+    flex-shrink: 0;
+    align-self: stretch;
+    background-color: $color;
+
+    @if $direction == vertical {
+      inline-size: $thickness;
+    } @else if $direction == horizontal {
+      display: block;
+      block-size: $thickness;
+    } @else {
+      @error "separator: $direction must be vertical or horizontal, not '#{$direction}'.";
+    }
+  }
+}

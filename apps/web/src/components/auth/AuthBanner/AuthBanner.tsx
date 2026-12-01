@@ -1,10 +1,11 @@
 import Image from 'next/image';
 
-import logo from '@/assets/images/logo-desktop.webp';
+import type { AuthBannerProps } from './AuthBanner.types';
+
 import { Dot } from '@/components/lib/ui/Dots/Dot';
 
+import logo from '@/assets/images/logo-desktop.webp';
 import styles from './AuthBanner.module.scss';
-import type { AuthBannerProps } from './AuthBanner.types';
 
 const FEATURES = [
   'Chapitres, scènes, quêtes',
@@ -21,7 +22,7 @@ export function AuthBanner({ className }: AuthBannerProps) {
         alt="Arcane Chronicles"
         sizes="8rem"
         quality={90}
-        priority
+        preload
       />
       <div className={styles.banner__content}>
         <p className={styles.banner__content__title}>Préparez vos campagnes en un seul lieu</p>

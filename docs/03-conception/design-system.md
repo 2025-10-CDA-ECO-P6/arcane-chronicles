@@ -11,9 +11,9 @@ Les fichiers sont rangés **par type** : les variables d'un côté, les fonction
 | `globals.scss` | Point d'entrée, importé par `app/layout.tsx` : charge les couleurs et toutes les classes globales une fois, et pose `*`, `html` et `body` |
 | `variables/` | **Uniquement des variables** : couleurs (variables CSS), breakpoints, espacements, arrondis, typographie, ombres, noms des icônes, réglages des boutons, des boîtes, du conteneur, dégradés des images |
 | `functions/` | **Uniquement des fonctions** : `_global-functions.scss` (`with-alpha()`, `fluid()`, `glow()`), `_layout-functions.scss` (`breakpoint()`), `_overlay-functions.scss` (`fade()`, `fade-edges()`) |
-| `mixins/` | **Uniquement des mixins** : `_global-mixin.scss` (`visually-hidden`, `truncate`) puis un fichier par élément (`_icons-mixin.scss`, `_effects-mixin.scss`, `_buttons-mixin.scss`, `_links-mixin.scss`, `_form-mixin.scss`, `_box-mixin.scss`, `_layout-mixin.scss`, `_overlay-mixin.scss`, `_typography-mixin.scss`) |
+| `mixins/` | **Uniquement des mixins** : `_global-mixin.scss` (`visually-hidden`, `truncate`) puis un fichier par élément (`_icons-mixin.scss`, `_effects-mixin.scss`, `_buttons-mixin.scss`, `_links-mixin.scss`, `_form-mixin.scss`, `_box-mixin.scss`, `_layout-mixin.scss`, `_overlay-mixin.scss`, `_separator-mixin.scss`, `_typography-mixin.scss`) |
 | `animations/` | **Uniquement des mixins d'animation** : chacun écrit une `@keyframes` (`_glow-animation.scss`, `_slide-animation.scss`, `_smoke-animation.scss`), voir [Animations](#animations) |
-| `base/` | **Classes et styles globaux** : `_reset.scss`, `_typography.scss` (balises, `.text-as--h1` à `h6`), `_layout.scss` (`.container`), `_utilities.scss` (`.sr-only`, `.truncate`) |
+| `base/` | **Classes et styles globaux** : `_reset.scss`, `_typography.scss` (balises, `.text-as--h1` à `h6`), `_layout.scss` (`.main-content`), `_utilities.scss` (`.sr-only`, `.truncate`) |
 | `base/lib/` | Classes des éléments d'interface : `_icons.scss`, `_buttons.scss`, `_links.scss`, `_form.scss`, `_box.scss`, `_overlay.scss` (et les éléments à venir) |
 
 Chaque dossier `variables/`, `functions/` et `mixins/` a un `_index.scss` qui regroupe ses fichiers. Les fichiers de `variables/`, `functions/` et `mixins/` ne génèrent aucun CSS : seuls `variables/_colors.scss` et les fichiers de `base/` en produisent, chargés une fois par `globals.scss`.
@@ -696,7 +696,7 @@ Toute la logique (état ouvert, clic en dehors, Échap, identifiant qui relie le
 
 ## Barre de progression
 
-Composant React `ProgressBar` (`apps/web/src/components/lib/ui/ProgressBar/`), pour toute progression : règles d'un mot de passe, chapitres joués, points de vie…
+Composant React `ProgressBar` (`apps/web/src/components/lib/ui/progress-bar/ProgressBar/`), pour toute progression : règles d'un mot de passe, chapitres joués, points de vie…
 
 | Prop | Rôle |
 |---|---|
@@ -716,6 +716,273 @@ Avec un `label`, la barre porte `role="progressbar"` et `aria-valuenow`, `aria-v
 <ProgressBar value={3} max={11} label="Chapitres joués" valueText="3 chapitres sur 11" />
 <ProgressBar value={metCount} max={5} color="hostile" completeColor="primary" />
 ```
+
+Les composants de progression sont regroupés dans `progress-bar/` : `ProgressBar`, `ProgressRing` et `SegmentedProgress`.
+
+### Anneau de progression (`ProgressRing`)
+
+Composant React `ProgressRing` (`apps/web/src/components/lib/ui/progress-bar/ProgressRing/`) : un anneau qui se remplit dans le sens des aiguilles d'une montre à partir de midi, avec le pourcentage au centre. Il sert pour la progression globale d'une campagne.
+
+| Prop | Rôle |
+|---|---|
+| `value` | pourcentage, de 0 à 100 (borné) |
+| `label` | nom lu par les lecteurs d'écran |
+| `color` | `primary` (par défaut), `secondary`, `third`, `gold` ou `hostile` |
+| `background` | couleur du fond sur lequel il est posé, `primary` (par défaut) ou `secondary` : le disque central prend cette couleur pour former l'anneau |
+| `className` | classe ajoutée, pour le placer dans son parent |
+
+L'anneau est un `conic-gradient` (la partie remplie, puis le reste à 20 % d'opacité), recouvert au centre par un `radial-gradient` de la couleur du fond. Comme pour la barre, la valeur passe au CSS par `--progress-value`. Il n'a pas de largeur propre : il est carré (`aspect-ratio: 1`) et prend la hauteur que lui donne son parent (par exemple une cellule de grille `auto 1fr`).
+
+```tsx
+<ProgressRing value={42} label="Progression de la campagne" background="secondary" />
+```
+
+### Progression par segments (`SegmentedProgress`)
+
+Composant React `SegmentedProgress` (`apps/web/src/components/lib/ui/progress-bar/SegmentedProgress/`) : une barre découpée en segments, un par étape (par exemple un par chapitre).
+
+| Prop | Rôle |
+|---|---|
+| `segments` | état de chaque segment, dans l'ordre : `done` (rempli), `current` (en cours, avec un halo) ou `todo` (vide) |
+| `currentProgress` | pourcentage de remplissage du segment en cours (facultatif) |
+| `label` | nom lu par les lecteurs d'écran |
+| `valueText` | valeur lue à la place du nombre brut, par exemple « 2 chapitres terminés sur 5, chapitre en cours à 40 % » |
+| `color` | `primary` (par défaut), `secondary`, `third`, `gold` ou `hostile` |
+| `className` | classe ajoutée |
+
+La barre porte `role="progressbar"` ; `aria-valuenow` est le nombre de segments terminés et `aria-valuemax` le nombre total.
+
+```tsx
+<SegmentedProgress
+  segments={['done', 'done', 'current', 'todo']}
+  currentProgress={40}
+  label="Chapitres"
+  valueText="2 chapitres terminés sur 4, chapitre en cours à 40 %"
+/>
+```
+
+## Étiquette (`Tag`)
+
+Composant React `Tag` (`apps/web/src/components/lib/ui/Tag/`) : une courte étiquette, par exemple le statut d'une campagne.
+
+| Prop | Rôle |
+|---|---|
+| `text` | texte de l'étiquette |
+| `color` | `primary` (par défaut), `secondary`, `third`, `gold` ou `hostile` |
+| `dot` | ajoute une pastille (`Dot`) de la même couleur devant le texte |
+| `className` | classe ajoutée |
+
+```tsx
+<Tag text="En cours" color="primary" dot />
+```
+
+## Badge de filtre (`FilterBadge`)
+
+Composant React `FilterBadge` (`apps/web/src/components/lib/ui/FilterBadge/`) : une pastille cliquable qui applique un filtre. Changer de filtre change l'adresse de la page (`?status=…`) : c'est donc un **lien** (`Link` de Next), pas un bouton. Le lien garde le clic molette, l'ouverture dans un onglet et le retour arrière, et le composant reste un composant serveur.
+
+| Prop | Rôle |
+|---|---|
+| `label` | texte du badge |
+| `href` | adresse filtrée, construite avec `buildUrl` (`lib/searchParams.ts`) |
+| `count` | nombre d'éléments correspondant au filtre, affiché après le texte (facultatif) |
+| `isActive` | filtre en cours : badge rempli de `--primary-color`, et `aria-current="true"` pour les lecteurs d'écran |
+| `className` | classe ajoutée |
+
+Tous les badges sont en `--primary-color` : bordure et léger halo, rempli au survol et quand le filtre est actif. Le lien ne remonte pas en haut de la page (`scroll={false}`) : la liste filtrée s'affiche sous les badges.
+
+```tsx
+<FilterBadge label="En cours" href="/dashboard/campaigns?status=IN_PROGRESS" isActive />
+```
+
+### Barre de filtres (`FilterToolbar`)
+
+Composant React `FilterToolbar` (`apps/web/src/components/lib/toolbar/FilterToolbar/`) : un badge « Toutes » puis un badge par option, dans une `<nav>` nommée par `label`, suivie de `children` (la barre de recherche). Sur mobile (en dessous de `m`, 768px), les badges sont remplacés par une liste déroulante (`FilterSelect`) avec les mêmes options ; le CSS affiche l'un ou l'autre. Il ne connaît pas les campagnes : la page lui donne les options et leurs nombres.
+
+| Prop | Rôle |
+|---|---|
+| `label` | nom de la barre (et du select) lu par les lecteurs d'écran |
+| `name` | paramètre de l'adresse modifié, par exemple `status` |
+| `options` | liste de `{ value, label, count? }` |
+| `pathname`, `params` | adresse de la page et ses paramètres actuels |
+| `allLabel` | texte du badge sans filtre, `Toutes` par défaut |
+| `allCount` | nombre total, affiché sur « Toutes » (facultatif) |
+| `children` | contenu placé à côté des badges, hors de la `<nav>` (par exemple `SearchBar`) |
+| `className` | classe ajoutée |
+
+`buildUrl(pathname, params, changes)` garde les autres paramètres de l'adresse et ne change que ceux de `changes` (une valeur `undefined` ou vide retire le paramètre). Un filtre et une recherche se cumulent donc : cliquer « En cours » après avoir cherché « dragon » donne `?search=dragon&status=IN_PROGRESS`. Une valeur inconnue dans l'adresse est ignorée : « Toutes » reste actif.
+
+```tsx
+<FilterToolbar
+  label="Filtrer les campagnes par statut"
+  name="status"
+  options={statusOptions}
+  pathname="/dashboard/campaigns"
+  params={params}
+>
+  <SearchBar … />
+</FilterToolbar>
+```
+
+Sur le tableau de bord, les nombres suivent la recherche : avec « dragon » cherché, « En cours » compte les campagnes en cours qui contiennent « dragon », et « Toutes » toutes celles qui le contiennent.
+
+### Filtre en liste déroulante (`FilterSelect`)
+
+Composant React `FilterSelect` (`apps/web/src/components/lib/ui/FilterSelect/`), affiché par `FilterToolbar` sur mobile : un `<select>` dans le conteneur `.form-select` (voir [Liste déroulante](#liste-déroulante-select)), avec `aria-label`. Chaque option affiche son nombre entre parenthèses, par exemple « En cours (2) ». Choisir une option change l'adresse aussitôt, sans bouton à valider : c'est un composant client (`'use client'`) qui appelle `router.push(buildUrl(…), { scroll: false })`. « Toutes » retire le paramètre ; une valeur inconnue dans l'adresse sélectionne « Toutes ». Ses props sont celles de `FilterToolbar`, sans `children`.
+
+## Barre de recherche (`SearchBar`)
+
+Composant React `SearchBar` (`apps/web/src/components/lib/ui/SearchBar/`) : un champ de recherche et un bouton loupe, dans une balise `<search>`, qui signale la zone de recherche aux lecteurs d'écran. Il réutilise les composants `Input` (`type="search"`, libellé masqué avec `srOnly`) et `Button` (icône `search-sharp`, texte « Rechercher » lu par les lecteurs d'écran).
+
+| Prop | Rôle |
+|---|---|
+| `label` | libellé du champ, lu par les lecteurs d'écran |
+| `name` | paramètre de l'adresse rempli par la recherche, par exemple `search` |
+| `pathname`, `params` | adresse de la page et ses paramètres actuels |
+| `placeholder` | texte indicatif du champ (facultatif) |
+| `className` | classe ajoutée |
+
+C'est un formulaire en `GET` envoyé à `pathname` : à la validation, le navigateur construit lui-même `?search=…`. Les autres paramètres de l'adresse (le filtre de statut) sont recopiés dans des champs cachés, pour ne pas être perdus. Le champ affiche la recherche en cours.
+
+Quand la place manque, seul le bouton rond est affiché. Le repliement dépend de la largeur de la toolbar et non de celle de l'écran : `@container (max-width: 66rem)`, `FilterToolbar` étant un conteneur. Il s'applique aussi dans tous les cas sur mobile (`until(m)`, sous 768px), et sur desktop quand la sidebar ouverte réduit la place. Les deux conditions incluent le même mixin local `_collapsed`, pour ne pas recopier le bloc (le CSS ne sait pas écrire « `@container` ou `@media` » en une seule condition). La taille du bouton, elle, dépend de l'écran (variable `--search-button-size`) : 3,2rem sans bordure sur desktop, 3,6rem avec une bordure sur mobile (`until(m)`), plus confortable au doigt. Fermé, le champ a la taille du bouton et se cache derrière lui ; au premier clic, il s'allonge vers la gauche depuis le bouton jusqu'à couvrir toute la largeur de son conteneur (`100cqi` : `FilterToolbar` est un conteneur, `container-type: inline-size`) et reçoit le focus. Pendant qu'il est ouvert, la barre porte `data-open` : `FilterToolbar` s'en sert (`:has([data-open])`) pour cacher le select dès l'ouverture (et ne le réafficher qu'une fois la pilule rétractée) : sinon ses angles dépasseraient autour de l'extrémité arrondie de la pilule pendant qu'elle glisse. Une fois ouvert, un clic sur la loupe ou Entrée lance la recherche. Échap le referme et rend le focus au bouton, tout comme un clic en dehors. Cette logique est dans le hook `useSearchBar` (`apps/web/src/hooks/`), construit sur `useDisclosure`. Le champ reste ouvert tant qu'une recherche est active. Fermé, il est en `visibility: hidden` : on ne peut pas y arriver avec Tab. À partir de 768px, la barre est toujours complète ; le premier clic sur la loupe, champ vide, place le focus dans le champ. Ce comportement demande du JavaScript : le composant est un composant client (`'use client'`).
+
+La page compare la recherche au titre et à la description avec `matchesSearch` (`lib/search.ts`), qui ignore les majuscules, les accents et le style d'apostrophe : « l'ile » trouve « L’Île ».
+
+```tsx
+<SearchBar
+  label="Rechercher une campagne"
+  name="search"
+  pathname="/dashboard/campaigns"
+  params={params}
+  placeholder="Rechercher une campagne"
+/>
+```
+
+## Bandeau de page (`PageHeader`)
+
+Composant React `PageHeader` (`apps/web/src/components/lib/PageHeader/`) : le bandeau en haut d'une page, sur toute la largeur, avec le titre `h1` et une image de fond fondue dans le fond de la page en haut et en bas.
+
+| Prop | Rôle |
+|---|---|
+| `title` | titre de la page (`h1`) |
+| `image` | image de fond : une image importée (`StaticImageData`) ou une URL (image d'une campagne) ; sans `image`, l'image de titre par défaut (version mobile et desktop) |
+| `actions` | boutons placés à droite du titre (facultatif) |
+| `children` | contenu ajouté sous le titre (facultatif) |
+| `className` | classe ajoutée |
+
+L'image passe au CSS par la variable `--page-header-image` ; les dégradés restent dans le SCSS. Le titre est aligné en bas du bandeau.
+
+Sur mobile (en dessous de `m`, 768px), l'image ne couvre que le bloc du titre (`page-header__top`) : le contenu passé en `children` (par exemple la barre de filtres) s'affiche en dessous, sur le fond de la page. À partir de 768px, l'image couvre tout le bandeau (16rem de haut au minimum), titre et `children` compris.
+
+```tsx
+<PageHeader title={campaign.title} image={campaign.imageUrl ?? campaignDefaultImage} />
+```
+
+### Bandeau collant
+
+Quand le bandeau a des `children` (une barre d'outils), il reste accessible pendant le défilement : une fois le bandeau entièrement dépassé, il revient en haut de l'écran, sous le header du site, en ne gardant que sa barre d'outils.
+
+| État | Ce qui change |
+|---|---|
+| Normal | bandeau complet, dans le flux de la page |
+| Collant (classe `sticky-header`) | `position: fixed` sous le header (`--header-height`) ; titre masqué (`display: none` sur `page-header__top`) ; plus de hauteur minimale ; même padding du bas que l'état normal, pour que la barre d'outils ne bouge pas au retour ; image gardée, sans dégradé du bas, avec une lueur couleur du fond vers le bas (`box-shadow`) ; arrivée en glissant depuis le haut (`@keyframes slide-down`, 0,5s) |
+| Retour (classe `page-header--returned`) | quand on remonte jusqu'à sa place, le bandeau y revient d'un coup à sa taille complète, et seul le titre apparaît en fondu avec un léger glissement depuis le haut (`@keyframes title-return`) |
+
+**Un élément invisible garde la place du bandeau** (`page-header-placeholder`). Le bandeau est dans cette enveloppe. En passant en `fixed`, il sort de la mise en page, et l'enveloppe garde sa hauteur complète (`min-block-size`, mesurée au passage). Le contenu de la page ne bouge donc jamais, quoi que fasse le bandeau. Au retour, l'enveloppe aligne le bandeau en bas (`display: grid; align-items: end`) : il réapparaît là où il était collé et reprend sa taille complète, qui remplit exactement la place réservée. L'enveloppe libère ensuite sa hauteur.
+
+**Aucune hauteur animée** : grâce à l'enveloppe, la taille du bandeau peut changer d'un coup sans rien décaler. Les seules animations portent sur `transform`, `translate` et `opacity` (le glissement à l'arrivée, le fondu du titre au retour), qui ne recalculent pas la mise en page. La classe `page-header--returned` n'est ajoutée qu'une fois le bandeau déjà passé en mode collant (`hasBeenSticky`), pour que le fondu du titre ne se joue pas au premier chargement de la page.
+
+La détection est dans le hook `useStickyHeader` (`apps/web/src/hooks/`). Il ne calcule rien pendant le défilement :
+
+| Outil | Rôle |
+|---|---|
+| `IntersectionObserver` sur l'enveloppe | passage en mode collant quand elle est entièrement passée sous le header du site (`rootMargin` négatif de `--header-height`) |
+| `IntersectionObserver` sur un repère en bas de l'enveloppe (`page-header-placeholder__return-point`, de la hauteur du bandeau collé) | retour quand le repère est entièrement visible : la place du bandeau rejoint alors sa position collée, sans saut |
+| `ResizeObserver` | largeur de l'enveloppe (`--page-header-width`, car un élément `fixed` se dimensionne par rapport à l'écran et non à son parent), hauteur du bandeau collé (`--page-header-sticky-height`), libération de la place une fois le bandeau revenu à sa hauteur complète ; quand la hauteur du header du site change (passage du cap des 768px), les deux `IntersectionObserver` sont recréés avec la nouvelle valeur |
+
+Avec `prefers-reduced-motion`, ni glissement ni fondu : le bandeau change d'état directement.
+
+## Sidebar de l'espace MJ
+
+Composants dans `apps/web/src/components/layout/Sidebar/`, affichés par le layout de l'espace MJ (voir [architecture §5](architecture.md)).
+
+| Composant | Contenu |
+|---|---|
+| `SidebarShell` (client) | La coque `<aside id="gm-sidebar" aria-label="Menu de l’espace MJ">` : position, largeur, animation d'ouverture |
+| `Sidebar` | Assemble le profil et les sections |
+| `SidebarProfile` | Avatar du MJ (composant `Avatar`, 74px, coins arrondis), nom en Cinzel souligné d'un trait (mixin `separator`), « Campagnes : N » et « En cours : N » |
+| `SidebarSection` | `<section>` nommée par son titre `h2` (Cinzel, orange, petites capitales), séparée de la précédente par un trait (mixin `separator`) |
+| `SidebarLink` (client) | Lien avec icône, libellé et nombre ; actif (`aria-current="page"`, bordure gauche et fond cyan léger, texte lumineux) sur sa page et les pages en dessous (`/dashboard/campaigns` et `/dashboard/campaigns/:id`) |
+| `ResumeCampaignLink` (`components/campaign/`) | Encadré orange vers une campagne : vignette (image par défaut sans image), titre, « Chapitre X - Y % » (le chapitre en cours et sa progression), barre de progression de toute la campagne, chevron |
+
+**Sections**
+
+- **Reprendre** : les 3 campagnes en cours les plus récemment jouées, de la session la plus récente à la plus ancienne (`getCampaignsToResume`). Au-delà de 3, un lien « Voir plus » vers la liste filtrée (`?status=IN_PROGRESS`). Sans campagne en cours, un encadré de la même taille : « Aucune campagne en cours ».
+- **Mon atelier** : un `<nav>` avec le lien « Campagnes » et leur nombre. Les autres entrées (personnages, bibliothèque) arriveront avec leurs tickets.
+
+**Mise en page**
+
+- La sidebar est collante (`position: sticky`) sous le header (`--header-height`), de la hauteur de l'écran restante (`calc(100dvh - var(--header-height))`). C'est la page qui défile ; le contenu de la sidebar défile à part s'il dépasse.
+- Largeur 31rem. Fermée, la coque passe à une largeur de 0 et le panneau glisse vers la gauche (`translate: -100% 0`) en 0,3s, puis devient `visibility: hidden` à la fin du glissement, pour qu'on ne puisse plus y arriver avec Tab. À l'ouverture, il redevient visible tout de suite (délai de la transition de `visibility` à 0 dans un sens, à 0,3s dans l'autre).
+- Avec `prefers-reduced-motion`, l'ouverture et la fermeture sont immédiates.
+- Sous 768px (`until(m)`), la sidebar n'est pas affichée. Elle deviendra un panneau par-dessus la page, ouvert depuis la navigation mobile.
+
+## Header du site
+
+Le header (`components/layout/Header/`) contient, de gauche à droite :
+
+- le bouton d'ouverture de la sidebar, dans l'espace MJ seulement, séparé du reste par un trait vertical ;
+- **le logo et le nom du site, qui forment un seul lien vers l'accueil** (`aria-label="Arcane Chronicles, accueil"`, logo en `alt=""` car le lien est déjà nommé). La navigation n'a donc plus de lien « Accueil » ;
+- la navigation principale (`MainNav`) ;
+- le menu de compte (`UserMenu`), séparé de la navigation par un trait vertical, pour un utilisateur connecté.
+
+Sous 768px, le header n'est pas affiché (navigation mobile à venir). Sur l'accueil, il garde son comportement propre (voir [Classe de page sur `<body>`](#classe-de-page-sur-body)).
+
+## Séparateur (mixin `separator`)
+
+Un trait de séparation entre deux blocs, dessiné par un pseudo-élément (`::before` ou `::after`) **dans le flux** de la mise en page : il prend la place d'un élément, le `gap` du parent l'espace comme les autres, et il s'étire automatiquement sur toute la hauteur ou toute la largeur disponible (`align-self: stretch`). Il n'y a donc ni position ni décalage à régler.
+
+```scss
+@include separator($direction: vertical, $position: after, $color: var(--border-color), $thickness: 0.1rem);
+```
+
+| Paramètre | Valeurs | Effet |
+|---|---|---|
+| `$direction` | `vertical` (par défaut), `horizontal` | Trait vertical (largeur `$thickness`) ou horizontal (hauteur `$thickness`, `display: block`) |
+| `$position` | `after` (par défaut), `before` | Trait après ou avant le contenu de l'élément |
+| `$color` | une couleur, `var(--border-color)` par défaut | Couleur du trait |
+| `$thickness` | une longueur, `0.1rem` par défaut | Épaisseur du trait |
+
+Une autre valeur pour `$direction` ou `$position` fait échouer la compilation (`@error`).
+
+- **Vertical** : l'élément doit être en `display: flex`, pour que le trait soit un élément du flex et prenne sa hauteur. Exemple dans le header : `@include separator(vertical, before);` sur le menu de compte, dont le `gap` espace le trait de l'avatar.
+- **Horizontal** : fonctionne dans un bloc ou un flex en colonne. Le trait occupe toute la largeur ; l'espace avec le contenu vient du `padding` ou du `gap`.
+
+Le mixin écrit une règle imbriquée (`&::after`) : on le place **à la fin du bloc**, après les déclarations, sinon Sass signale des déclarations mélangées (`mixed-decls`).
+
+Utilisé par : le header (bouton de la sidebar, menu de compte), `SidebarProfile` (sous le nom), `SidebarSection` (entre les sections), `UserMenu` (sous l'e-mail et sous les liens).
+
+## Avatar (`Avatar`)
+
+Composant `components/lib/ui/Avatar/` : l'image de l'utilisateur ou, sans image, l'initiale de son nom (`getInitial`, en Cinzel cyan sur fond cyan léger).
+
+| Prop | Rôle |
+|---|---|
+| `name` | Nom dont on affiche l'initiale |
+| `src` | URL de l'image, ou `null` |
+| `size` | Taille en px (largeur et hauteur), convertie en rem dans la variable `--avatar-size` ; l'initiale fait 45 % de cette taille |
+| `shape` | `circle` (par défaut) ou `rounded` (coins arrondis `$radius-lg`) |
+| `className` | Classe en plus, par exemple pour une bordure |
+
+L'image est en `alt=""` et l'initiale en `aria-hidden` : l'avatar est toujours à côté du nom affiché en texte, il ne faut pas le lire deux fois.
+
+## Menu de compte (`UserMenu`)
+
+Composant client `components/layout/UserMenu/`, dans le header, affiché seulement pour un utilisateur connecté.
+
+- **Bouton** : avatar (32px, bordure cyan), nom et chevron, qui pivote à l'ouverture. Natif (`<button>`), avec `aria-expanded` et `aria-controls` vers le panneau.
+- **Panneau** (`hidden` quand il est fermé), en boîte arrondie sous le bouton : nom (Cinzel, petites capitales), e-mail, puis une `<nav aria-label="Mon compte">` avec « Mon profil » et « Paramètres du compte », puis le bouton « Se déconnecter » en rouge (`--hostile-color`). La déconnexion est une action, pas une destination : elle reste hors de la `<nav>`. Une erreur de déconnexion s'affiche sous le bouton (`role="alert"`).
+- **Fermeture** (`useDisclosure`) : nouveau clic sur le bouton, clic à l'extérieur, clic sur un lien, ou Échap, qui rend aussi le focus au bouton.
+- Avec `prefers-reduced-motion`, le chevron pivote sans transition.
 
 ## Boîtes
 
@@ -765,29 +1032,30 @@ Pour changer seulement la couleur du halo d'une boîte (au survol, selon un éta
 
 ---
 
-## Conteneur de page
+## Contenu principal de la page
 
-Classe `.container` (`base/_layout.scss`) et mixin `container()` (`mixins/_layout-mixin.scss`), réglages dans `variables/_layout.scss` : centre le contenu de la page, limite sa largeur et ajoute des marges sur les côtés.
+Classe `.main-content` (`base/_layout.scss`), construite sur le mixin `container()` (`mixins/_layout-mixin.scss`), réglages dans `variables/_layout.scss` : centre le contenu principal de la page, limite sa largeur, ajoute des marges sur les quatre côtés et espace ses blocs.
 
 | Propriété | Valeur |
 |---|---|
 | Largeur maximale | 144rem (1440px, `$screen-xl`) |
 | Marges latérales | fluides, de 16px sur mobile (`$space-md`) à 40px sur desktop (`$space-2xl`) |
+| Marges haut et bas | fluides, de 24px sur mobile (`$space-lg`) à 40px sur desktop (`$space-2xl`) |
 | Centrage | `margin-inline: auto` |
+| Mise en page | colonne flex qui occupe la hauteur restante de `<main>`, blocs espacés de `$space-lg` |
+
+Les marges utilisent `fluid()` : elles grandissent progressivement de `$screen-s` à `$screen-xl`, sans media query par breakpoint.
+
+Le bandeau de la page (`PageHeader`) reste en dehors, pour couvrir toute la largeur de l'écran :
 
 ```tsx
-<main className="container">…</main>
+<>
+  <PageHeader title="Mes campagnes" />
+  <div className="main-content">…</div>
+</>
 ```
 
-Une section dont le fond doit couvrir toute la largeur de l'écran garde son fond sur l'élément extérieur et place le `.container` à l'intérieur :
-
-```tsx
-<section className={styles.hero}>
-  <div className="container">…</div>
-</section>
-```
-
-Le mixin accepte une autre largeur et d'autres marges, pour une page plus étroite (formulaire de connexion, texte long) : `@include container(60rem);` ou `@include container(80rem, $space-lg);`.
+Pour aligner un autre bloc sur la même colonne (contenu d'un header ou d'un footer pleine largeur), on utilise directement le mixin : `@include container;`. Il accepte une autre largeur et d'autres marges, pour un contenu plus étroit (formulaire, texte long) : `@include container(60rem);` ou `@include container(80rem, $space-lg);`.
 
 ---
 
@@ -940,6 +1208,43 @@ Un texte trop long pour sa place (titre de campagne dans une carte, nom de perso
 Le second paramètre fixe une largeur maximale : `@include truncate(2, 30rem);`. Sans lui, c'est la largeur du conteneur qui décide. Dans les deux cas, l'élément doit avoir une largeur limitée (bloc, ou élément flex avec `min-inline-size: 0`), sinon le texte s'étale et n'est jamais coupé. `$lines` doit être un entier d'au moins 1, sinon la compilation échoue.
 
 Le texte complet reste dans le HTML : il est lu en entier par les lecteurs d'écran. Si l'information coupée est importante, on peut l'afficher au survol avec l'attribut `title`.
+
+Pour annuler la coupure dans un cas précis (une autre taille d'écran, une carte plus large), le mixin `untruncate` remet le texte en entier, qu'il ait été coupé sur une ou plusieurs lignes :
+
+```scss
+.character-bio {
+  @include truncate(3);
+
+  @include from(lg) {
+    @include untruncate;
+  }
+}
+```
+
+### Couper selon la place disponible (`FitText`)
+
+`truncate` coupe à un nombre de lignes fixe. Quand le texte doit plutôt **remplir la place qui reste** dans un bloc de hauteur fixée par ailleurs, et n'être coupé que s'il déborde, on utilise le composant client `FitText` (`apps/web/src/components/lib/ui/FitText/`) : il affiche un `<p>` et, avec le hook `useFitLines` (`apps/web/src/hooks/`), calcule combien de lignes entières tiennent dans sa hauteur (hauteur ÷ hauteur de ligne). Il passe ce nombre au CSS dans la variable `--fit-lines` et le recalcule quand la taille change (`ResizeObserver`).
+
+Côté CSS, le texte prend la place restante sans agrandir son parent (`flex: 1 1 0` et `min-block-size: 0`) et utilise la variable comme nombre de lignes. La hauteur de ligne doit être une valeur fixe (`$line-height-normal`, pas `normal`) pour que le calcul soit juste. Exemple de la carte de campagne : 5 lignes en colonne, et en ligne autant de lignes que la hauteur de la carte en permet.
+
+`line-clamp` place le « … » mais ne cache pas les lignes suivantes : quand la boîte est plus haute que le nombre de lignes, elles restent visibles sous le « … ». Le `clip-path` masque tout ce qui dépasse `--fit-lines` lignes (`1lh` vaut une hauteur de ligne). Il ne change pas la taille de la boîte : le hook continue de mesurer la vraie place disponible. Limiter la hauteur (`max-block-size`) aurait figé la mesure, et le texte n'aurait plus jamais regagné de lignes quand la carte s'agrandit.
+
+```scss
+.campaign_card__content__description {
+  line-height: $line-height-normal;
+  @include truncate(5);
+}
+
+@container campaign-card (min-width: 60rem) {
+  .campaign_card__content__description {
+    flex: 1 1 0;
+    min-block-size: 0;
+    -webkit-line-clamp: var(--fit-lines, 5);
+    line-clamp: var(--fit-lines, 5);
+    clip-path: inset(0 0 calc(100% - var(--fit-lines, 5) * 1lh) 0);
+  }
+}
+```
 
 ---
 

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useArcane } from '@/context/ArcaneContext';
 import { ApiError, apiFetch } from '@/lib/api';
-
 import { useAuth } from './useAuth';
 
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
@@ -17,7 +16,7 @@ vi.mock('@/lib/api', async (importOriginal) => ({
 const push = vi.fn();
 const refresh = vi.fn();
 const handleUser = vi.fn();
-const user = { id: '1', displayName: 'Maître Ying', email: 'mj@example.com' };
+const user = { id: '1', displayName: 'Maître Ying', email: 'mj@example.com', avatarUrl: null };
 const credentials = { email: 'mj@example.com', password: 'secret' };
 const registerValues = {
   displayName: 'Maître Ying',
@@ -36,7 +35,13 @@ describe('useAuth', () => {
     vi.mocked(useRouter).mockReturnValue({ push, refresh } as unknown as ReturnType<
       typeof useRouter
     >);
-    vi.mocked(useArcane).mockReturnValue({ currentUser: null, isAuthenticated: false, handleUser });
+    vi.mocked(useArcane).mockReturnValue({
+      currentUser: null,
+      isAuthenticated: false,
+      handleUser,
+      isSidebarOpen: true,
+      toggleSidebar: vi.fn(),
+    });
   });
 
   it('stores the user and goes to the dashboard after a successful login', async () => {
@@ -47,7 +52,7 @@ describe('useAuth', () => {
 
     expect(apiFetch.post).toHaveBeenCalledWith('/auth/login', credentials);
     expect(handleUser).toHaveBeenCalledWith(user);
-    expect(push).toHaveBeenCalledWith('/dashboard');
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns');
     expect(refresh).toHaveBeenCalled();
   });
 
@@ -73,7 +78,7 @@ describe('useAuth', () => {
 
     await act(() => result.current.login(credentials, target));
 
-    expect(push).toHaveBeenCalledWith('/dashboard');
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns');
   });
 
   it.each([
@@ -288,7 +293,7 @@ describe('useAuth', () => {
       expect(apiFetch.post).toHaveBeenCalledWith('/auth/register', registration);
       expect(result.current.fieldErrors).toEqual({});
       expect(handleUser).toHaveBeenCalledWith(user);
-      expect(push).toHaveBeenCalledWith('/dashboard');
+      expect(push).toHaveBeenCalledWith('/dashboard/campaigns');
       expect(refresh).toHaveBeenCalled();
     });
 

@@ -51,13 +51,13 @@ arcane-chronicles/
 ├── apps/
 │   ├── web/                  # Next.js
 │   │   ├── Dockerfile
-│   │   ├── public/           # fichiers servis tels quels (vidéo de fond complète et recadrée en portrait, son image fixe)
+│   │   ├── public/           # fichiers servis tels quels (vidéo de fond complète et recadrée en portrait, son image fixe, illustrations de la campagne de démo)
 │   │   └── src/
 │   │       ├── app/          # routes (App Router)
 │   │       ├── assets/       # polices, police d'icônes, images, vidéos
-│   │       ├── components/   # composants repris de la page « composants » de Figma
-│   │       ├── hooks/        # logique réutilisable (useAuth : connexion, inscription, déconnexion, erreurs de formulaire ; useDisclosure : ouverture d'une bulle)
-│   │       ├── lib/          # client API (apiFetch), client Socket.io, polices, règles du mot de passe, classe de page
+│   │       ├── components/   # composants repris de la page « composants » de Figma (lib/ : composants génériques ; campaign/ : cartes et progression des campagnes)
+│   │       ├── hooks/        # logique réutilisable (useAuth : connexion, inscription, déconnexion, erreurs de formulaire ; useDisclosure : ouverture d'une bulle ; useSearchBar : ouverture de la barre de recherche repliée ; useFitLines : nombre de lignes qui tiennent dans un bloc)
+│   │       ├── lib/          # client API (apiFetch, serverGet), session (auth), campagnes, formats (dates, quantités), paramètres d'adresse (buildUrl), recherche (matchesSearch), client Socket.io, polices, règles du mot de passe, classe de page
 │   │       └── styles/       # design system : variables, mixins, animations, classes globales
 │   └── api/                  # Express + Socket.io
 │       ├── Dockerfile
@@ -133,9 +133,23 @@ Routes d'authentification (`routers/auth/`, actions dans `controllers/authAction
 
 | Route | Middlewares | Réponse |
 |---|---|---|
-| `POST /api/auth/login` | `loginLimiter`, `validate(loginSchema)` | 200 avec l'utilisateur (`id`, `displayName`, `email`) et le cookie de session ; 401 si l'e-mail ou le mot de passe est faux ; 422 si le corps est invalide ; 429 après trop d'échecs, avec `retryAfter` (secondes restantes) |
+| `POST /api/auth/login` | `loginLimiter`, `validate(loginSchema)` | 200 avec l'utilisateur (`id`, `displayName`, `email`, `avatarUrl`) et le cookie de session ; le jeton du cookie ne contient que l'identité (`id`, `displayName`, `email`), pas l'avatar, qui peut changer pendant la durée de vie du jeton ; 401 si l'e-mail ou le mot de passe est faux ; 422 si le corps est invalide ; 429 après trop d'échecs, avec `retryAfter` (secondes restantes) |
 | `POST /api/auth/logout` | aucun | 200 et suppression du cookie, même si la session a déjà expiré |
-| `GET /api/auth/me` | `checkCookie` | 200 avec l'utilisateur lu en base ; 401 sans session valide. Permet au front de savoir qui est connecté au chargement d'une page | Les règles de jeu utilisées à la fois par une route REST et par un événement temps réel (par exemple « modifier les PV ») sont des fonctions de `services/` indépendantes d'Express et de Socket.io : elles sont appelées par l'action **et** par le handler, et se testent sans serveur.
+| `POST /api/auth/register` | `registerLimiter`, `validate(registerSchema)` | 201 avec l'utilisateur et le cookie de session ; 409 si l'e-mail a déjà un compte ; 422 si le corps est invalide ; 429 après trop d'inscriptions |
+| `GET /api/auth/me` | `checkCookie` | 200 avec l'utilisateur lu en base ; 401 sans session valide. Permet au front de savoir qui est connecté au chargement d'une page |
+
+Routes des campagnes (`routers/campaigns/`, actions dans `controllers/campaignActions.ts`) :
+
+| Route | Middlewares | Réponse |
+|---|---|---|
+| `GET /api/campaigns` ou `?scope=public` | `optionalAuth`, `validate(campaignListQuerySchema, 'query')` | 200 avec le catalogue : les campagnes publiques (versions publiées, RG20), avec le nom de leur MJ |
+| `GET /api/campaigns?scope=mine` | idem | 200 avec les campagnes d'origine du MJ connecté (`CampaignSummary` : statut, progression, chapitre en cours et sa progression (objectifs de la quête principale rattachés au chapitre), compteurs, dernière session, publication ; calcul dans `services/campaigns/campaignSummary.ts`) ; 401 sans session valide. L'identité du MJ vient toujours du cookie, jamais de l'URL |
+| `GET /api/campaigns?scope=…` (autre valeur) | idem | 422 `{ errors: [{ field: "scope", message }] }` |
+| `GET /api/campaigns/:id` | `checkCookie`, `validate(campaignIdParamsSchema, 'params')` | 200 avec la campagne d'origine du MJ connecté (`CampaignDetail` : `id`, `title`, `imageUrl`) ; 404 si elle n'existe pas ou appartient à un autre MJ (on ne révèle pas son existence) ; 401 sans session valide ; 422 si l'identifiant n'est pas un UUID |
+
+`optionalAuth` lit la session si elle existe et l'ignore si le cookie est absent, invalide ou expiré : le catalogue reste accessible à un visiteur qui a gardé un ancien cookie. Si le secret JWT manque dans la configuration, il renvoie une erreur 500 au lieu de traiter le MJ comme un visiteur. `validate(schema, source)` valide le corps (`body`, par défaut), les paramètres d'URL (`query`) ou les segments de la route (`params`), et remplace la donnée par la valeur validée (valeurs par défaut comprises). Une route n'a qu'un `validate` par source : pour ajouter des filtres, on étend le schéma existant (`z.object({ ...campaignListQuerySchema.shape, … })`) plutôt que d'enchaîner deux `validate`, car le second supprimerait les clés inconnues du premier.
+
+Les règles de jeu utilisées à la fois par une route REST et par un événement temps réel (par exemple « modifier les PV ») sont des fonctions de `services/` indépendantes d'Express et de Socket.io : elles sont appelées par l'action **et** par le handler, et se testent sans serveur.
 
 Socket.io ne passe pas par une route Express : il se greffe sur le même serveur HTTP (port 4000) et écoute sur son propre chemin (`/socket.io`). Les routes REST servent à préparer la campagne, les sockets à jouer la partie.
 
@@ -224,7 +238,31 @@ await apiFetch.delete(`/campaigns/${id}`);
 | 204 (sans contenu) | `null` |
 | 4xx ou 5xx | une `ApiError` avec `status` et `data` (la réponse de l'API), par exemple la liste `errors: [{ field, message }]` d'une validation refusée (422), à afficher sous les champs du formulaire |
 
-Le dernier argument (`options`) accepte les options de `fetch` : en-têtes supplémentaires, `signal` pour annuler une requête, options de cache de Next.js. Le temps réel passe par le client Socket.io (`apps/web/src/lib/socket.ts`), sur la même adresse sans préfixe `/api`.
+Le dernier argument (`options`) accepte les options de `fetch` : en-têtes supplémentaires, `signal` pour annuler une requête, options de cache de Next.js.
+
+Dans un composant serveur (page, layout), le navigateur n'est pas là pour joindre le cookie de session : les lectures passent par `serverGet` (`apps/web/src/lib/serverApi.ts`), qui lit le cookie `token` de la requête avec `cookies()` de Next, le transmet à l'API et désactive le cache (`no-store`). Ce fichier est séparé de `api.ts`, car `cookies()` n'existe que côté serveur et `api.ts` est aussi importé par des composants client (`useAuth`). Les fonctions de chaque ressource s'appuient dessus : `getSession` (`lib/auth.ts`), `getMyCampaigns` et `getCampaign` (`lib/campaigns.ts`, qui renvoie `null` sur un 404 ou un 422 pour que la page affiche `notFound()`).
+
+Le temps réel passe par le client Socket.io (`apps/web/src/lib/socket.ts`), sur la même adresse sans préfixe `/api`.
+
+### Espace MJ : layout et sidebar
+
+Les pages du MJ (`app/(gm)/`) partagent un layout, `app/(gm)/layout.tsx`, qui affiche la sidebar à gauche et la page à droite.
+
+| Élément | Rendu | Rôle |
+|---|---|---|
+| `(gm)/layout.tsx` | serveur | Récupère le MJ (`getCurrentUser`) et ses campagnes (`getMyCampaigns`), puis les passe à la sidebar. Sans session valide, il n'affiche pas de sidebar et ne demande pas les campagnes : c'est la page qui redirige vers la connexion. |
+| `SidebarShell` | client | La coque (`<aside id="gm-sidebar">`) : elle lit l'état ouvert ou fermé dans `ArcaneContext` et anime l'ouverture. |
+| `Sidebar` et ses blocs | serveur | Le contenu, passé à la coque en `children` : profil, « Reprendre », « Mon atelier ». |
+
+Un layout ne peut pas passer de props à sa page : la page des campagnes appelle donc elle aussi `getMyCampaigns`. Les deux appels ne coûtent qu'une requête à l'API, car `getMyCampaigns` et `getSession` sont enveloppées dans `cache` de React, qui garde le résultat pendant le rendu d'une même requête.
+
+Seule la coque est un composant client : elle a besoin du contexte et d'un état. Le contenu reste rendu côté serveur, sans JavaScript envoyé au navigateur pour l'afficher. Un composant client peut afficher des composants serveur reçus en `children` ; s'il les importait lui-même, ils deviendraient des composants client.
+
+**État ouvert ou fermé** : `isSidebarOpen` et `toggleSidebar` dans `ArcaneContext`, que le bouton du `Header` utilise (affiché seulement dans l'espace MJ, avec `aria-expanded` et `aria-controls="gm-sidebar"`). L'état est gardé dans un cookie `sidebar` (`open` ou `closed`, un an, `SameSite=Lax`, fonctions dans `lib/sidebar.ts`), que le layout racine lit avec `cookies()` pour initialiser le contexte. Le serveur rend donc directement la sidebar dans le bon état. Avec le `localStorage`, que seul le navigateur peut lire, la page s'afficherait d'abord ouverte, puis se refermerait au chargement du JavaScript.
+
+**Mise à jour des données** : la sidebar est rendue côté serveur, elle ne se met pas à jour seule. Quand les futurs formulaires modifieront une campagne (titre, statut, image), il faudra demander à Next de refaire le rendu serveur : `router.refresh()` côté client, ou `revalidatePath()` dans une action serveur. La page n'est pas rechargée : seules les données changent, et l'état des composants client (sidebar ouverte, recherche en cours) est gardé.
+
+**Hauteur du header** : le `Header` publie sa hauteur dans la variable CSS `--header-height` (sur `<html>`, mise à jour par un `ResizeObserver`). La sidebar et le `PageHeader` collant s'en servent pour se placer juste en dessous.
 
 ---
 
@@ -241,4 +279,25 @@ Les migrations sont dans `apps/api/prisma/migrations/`. La première, `202611050
 | `objectives_at_most_one_target_check` | `objectives` | CHECK : au plus une cible par objectif |
 | `combatants_exactly_one_source_check` | `combatants` | CHECK : un combattant est soit une fiche unique (`character_id`), soit une créature posée (`scene_creature_id`), jamais les deux ni aucun |
 
+La deuxième, `20261123000000_campaign_publication` (RG20, versions publiques des campagnes), ajoute à `campaigns` les colonnes `published_from_id` (version publique → campagne d'origine, unique, `ON DELETE RESTRICT`) et `published_at`. Elle repasse en privées les campagnes publiques qui ne sont pas des versions publiées (la campagne de démonstration), puis ajoute à la main :
+
+| Contrainte | Table | Règle |
+|---|---|---|
+| `campaigns_only_published_version_is_public_check` | `campaigns` | CHECK : seule une version publique (`published_from_id` renseigné) peut avoir `is_public` à vrai ; une campagne d'origine n'est jamais publique (RG20) |
+
+La troisième, `20261124000000_campaign_description_required`, rend la description d'une campagne obligatoire (`description` en `NOT NULL`) : chaque carte du tableau de bord l'affiche.
+
+La quatrième, `20261125000000_user_avatar`, ajoute à `users` la colonne facultative `avatar_url` (URL de l'image d'avatar). Sans avatar, l'interface affiche l'initiale du nom. L'envoi de l'image fait l'objet du ticket KAN-537.
+
 Prisma ignore ces contraintes lorsqu'il compare le schéma à la base : une nouvelle migration (`npm run prisma:migrate -- --name ...`) ne cherche pas à les supprimer. Toute modification ultérieure du modèle passe par une nouvelle migration, appliquée en production au démarrage de l'API (`prisma migrate deploy`).
+
+### Seeds
+
+Deux seeds remplissent la base :
+
+- `npm run seed` (`prisma/seed.ts`, données dans `prisma/seeds/reference.ts`) : les données de référence D&D (races, classes, historiques, compétences, capacités, effets et objets officiels) ;
+- `npm run seed:demo` (`prisma/seed-demo.ts`) : le compte MJ de démonstration et trois campagnes (« L’archipel du néant » en cours, « La malédiction de Brumecombe » terminée, « Les forges de Khaz Dumar » pas commencée), pour montrer chaque état du tableau de bord. Il efface d'abord les données du MJ de démonstration, il peut donc être relancé sans créer de doublons.
+
+Chaque campagne de démonstration est décrite comme un simple objet (`prisma/seeds/campaigns/*.ts`) : personnages, chapitres, scènes, quêtes, liés entre eux par leur nom. Le constructeur `prisma/seeds/builder.ts` insère ces objets dans le bon ordre, retrouve les identifiants générés par la base et déduit les données qui en découlent (capacités héritées de la race et de la classe, objectifs cochés et scènes jouées dans un chapitre terminé, créatures numérotées).
+
+> **Choix proposé par l'IA.** Ce constructeur a été proposé et écrit avec l'assistant IA (Claude) pour simplifier l'insertion des données de démonstration : le modèle compte 38 tables très liées entre elles, et écrire chaque insertion à la main pour trois campagnes complètes aurait demandé des milliers de lignes et de nombreux identifiants à reporter. Il ne sert qu'au seed de démonstration ; le code de l'application n'en dépend pas.

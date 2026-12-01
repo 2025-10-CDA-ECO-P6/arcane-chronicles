@@ -27,7 +27,8 @@ export const getCookieOptions = (): CookieOptions => ({
 });
 
 export const openSession = (res: Response, user: AuthPayload) => {
-  const token = jwt.sign(user, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
+  const payload: AuthPayload = { id: user.id, displayName: user.displayName, email: user.email };
+  const token = jwt.sign(payload, getJwtSecret(), { expiresIn: getJwtExpiresIn() });
   const { exp } = jwt.decode(token) as JwtPayload & { exp: number };
 
   res.cookie('token', token, {
@@ -48,11 +49,15 @@ export const checkCookie = (req: Request, res: Response, next: NextFunction) => 
   next();
 };
 
-export const optionalAuth = (req: Request, res: Response, next: NextFunction) => {
-  if (req.cookies.token) {
-    checkCookie(req, res, next);
-  } else {
+export const optionalAuth = (req: Request, _res: Response, next: NextFunction) => {
+  const secret = getJwtSecret();
+
+  try {
+    req.auth = req.cookies.token
+      ? (jwt.verify(req.cookies.token, secret) as AuthPayload & JwtPayload)
+      : null;
+  } catch {
     req.auth = null;
-    next();
   }
+  next();
 };

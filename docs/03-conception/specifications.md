@@ -80,6 +80,7 @@ Les règles RG1 à RG9 de la fonctionnalité principale sont dans le [cahier des
 | RG17 | Un code de partie donne accès à une seule partie ; le jeton du joueur n'est valable que pour cette partie |
 | RG18 | Les tentatives de connexion et d'entrée dans une partie sont limitées dans le temps |
 | RG19 | Le contenu D&D officiel provient du SRD 5.2.1 (CC-BY-4.0) et affiche la mention d'attribution |
+| RG20 | Publier une campagne crée sa **version publique** : une copie figée, seule visible dans le catalogue et seule duplicable. Le MJ continue de modifier sa campagne d'origine sans effet sur le catalogue ; « Publier les modifications » recopie le contenu de l'original dans la même version publique, dont l'adresse et le lien avec les copies déjà faites ne changent pas. Une campagne a au plus une version publique ; une campagne d'origine n'est jamais publique elle-même. Le tableau de bord du MJ ne liste que ses campagnes d'origine et signale les modifications non publiées |
 
 ---
 
@@ -96,6 +97,9 @@ Les règles RG1 à RG9 de la fonctionnalité principale sont dans le [cahier des
 | Mort | PV = 0 |
 | Ordre de tour | Initiative décroissante, égalité départagée par la DEX ; les morts sont sautés |
 | Progression d'une quête / d'un chapitre | Objectifs validés / objectifs totaux |
+| Progression d'une campagne | Objectifs validés / objectifs totaux de toutes ses quêtes (0 % sans objectif) |
+| Statut d'une campagne | `NEW` (pas encore jouée) : aucun chapitre, ou tous en `NEW` ; `COMPLETED` (terminée) : tous ses chapitres en `COMPLETED` ; `IN_PROGRESS` (en cours) dans les autres cas. Ajouter un chapitre à une campagne terminée la repasse en cours |
+| Sessions d'une campagne | Parties lancées (`started_at` renseigné) sur ses chapitres ; la dernière donne la date de dernière session, la fin de la dernière donne la date de fin d'une campagne terminée |
 
 ---
 

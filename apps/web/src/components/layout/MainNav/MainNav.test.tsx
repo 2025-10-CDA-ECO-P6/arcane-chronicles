@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useArcane } from '@/context/ArcaneContext';
-
 import { MainNav } from './MainNav';
+
+import { useArcane } from '@/context/ArcaneContext';
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('@/context/ArcaneContext', () => ({ useArcane: vi.fn() }));
@@ -11,10 +11,12 @@ vi.mock('@/context/ArcaneContext', () => ({ useArcane: vi.fn() }));
 const mockSession = (isAuthenticated: boolean) => {
   vi.mocked(useArcane).mockReturnValue({
     currentUser: isAuthenticated
-      ? { id: '1', displayName: 'Maître Ying', email: 'mj@example.com' }
+      ? { id: '1', displayName: 'Maître Ying', email: 'mj@example.com', avatarUrl: null }
       : null,
     isAuthenticated,
     handleUser: vi.fn(),
+    isSidebarOpen: true,
+    toggleSidebar: vi.fn(),
   });
 };
 
@@ -27,7 +29,7 @@ describe('MainNav', () => {
     mockSession(false);
     render(<MainNav />);
 
-    expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: 'Accueil' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Connexion' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Inscription' })).toHaveAttribute('href', '/register');
     expect(screen.queryByRole('link', { name: 'Tableau de bord' })).not.toBeInTheDocument();
@@ -39,7 +41,7 @@ describe('MainNav', () => {
 
     expect(screen.getByRole('link', { name: 'Tableau de bord' })).toHaveAttribute(
       'href',
-      '/dashboard',
+      '/dashboard/campaigns',
     );
     expect(screen.queryByRole('link', { name: 'Connexion' })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Inscription' })).not.toBeInTheDocument();
