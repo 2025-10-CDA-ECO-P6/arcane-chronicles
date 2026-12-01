@@ -1,57 +1,28 @@
-import {
-  DISPLAY_NAME_MAX_LENGTH,
-  DISPLAY_NAME_MIN_LENGTH,
-  type LoginInput,
-  loginSchema,
-  registerSchema,
-} from '@arcane-chronicles/shared';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import type {
-  AuthField,
-  AuthFieldErrors,
-  LoginFailure,
-  RegisterFailure,
-  RegisterValues,
-} from '@/types/auth';
+import type { AuthField, AuthFieldErrors, RegisterValues } from '@/types/auth';
 
+import { type LoginInput, loginSchema, registerSchema } from '@arcane-chronicles/shared';
 import { useArcane } from '@/context/ArcaneContext';
+import {
+  LOGIN_ERROR_MESSAGES,
+  LOGIN_FIELD_MESSAGES,
+  LOGOUT_ERROR_MESSAGE,
+  PASSWORD_MISMATCH_MESSAGE,
+  REGISTER_ERROR_MESSAGES,
+  REGISTER_FIELD_MESSAGES,
+} from '@/lib/messages/auth';
 import * as authService from '@/lib/services/auth';
 import { DEFAULT_REDIRECT, getSafeRedirect } from '@/lib/utils/redirect';
 
 const LOCK_STORAGE_KEY = 'arcane-chronicles:login-locked-until';
-
-const LOGIN_FIELD_MESSAGES: AuthFieldErrors = {
-  email: 'Adresse e-mail invalide',
-  password: 'Mot de passe obligatoire',
-};
-
-const REGISTER_FIELD_MESSAGES: AuthFieldErrors = {
-  displayName: `Le pseudonyme doit contenir entre ${DISPLAY_NAME_MIN_LENGTH} et ${DISPLAY_NAME_MAX_LENGTH} caractères`,
-  email: 'Adresse e-mail invalide',
-  password: 'Le mot de passe ne respecte pas toutes les règles',
-};
-
-const PASSWORD_MISMATCH_MESSAGE = 'Les mots de passe ne correspondent pas';
 
 const toFieldErrors = (issues: { path: PropertyKey[] }[], messages: AuthFieldErrors) =>
   issues.reduce<AuthFieldErrors>((errors, issue) => {
     const field = issue.path[0] as AuthField;
     return messages[field] ? { ...errors, [field]: messages[field] } : errors;
   }, {});
-
-const LOGIN_ERROR_MESSAGES: Record<LoginFailure, string> = {
-  'invalid-credentials': 'Email ou mot de passe incorrect',
-  'rate-limited': 'Trop de tentatives de connexion, réessayez plus tard',
-  unknown: 'Une erreur est survenue, réessayez plus tard',
-};
-
-const REGISTER_ERROR_MESSAGES: Record<RegisterFailure, string> = {
-  'email-taken': 'Un compte existe déjà avec cet e-mail',
-  'rate-limited': "Trop de tentatives d'inscription, réessayez plus tard",
-  unknown: 'Une erreur est survenue, réessayez plus tard',
-};
 
 const readLockedUntil = () => {
   try {
@@ -196,7 +167,7 @@ export function useAuth() {
     const response = await authService.logout();
 
     if (!response.ok) {
-      setError('La déconnexion a échoué, réessayez plus tard');
+      setError(LOGOUT_ERROR_MESSAGE);
       return false;
     }
 
