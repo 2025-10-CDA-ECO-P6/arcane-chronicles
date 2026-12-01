@@ -313,9 +313,25 @@ Les pages du MJ (`app/(gm)/`) partagent un layout, `app/(gm)/layout.tsx`, qui af
 
 | Élément | Rendu | Rôle |
 |---|---|---|
-| `(gm)/layout.tsx` | serveur | Récupère le MJ (`getCurrentUser`) et ses campagnes (`getMyCampaigns`), puis les passe à la sidebar. Sans session valide, il n'affiche pas de sidebar et ne demande pas les campagnes : c'est la page qui redirige vers la connexion, puisque ses données passent par le DAL (`verifySession`). |
+| `(gm)/layout.tsx` | serveur | Place la sidebar et la page. Il n'attend aucune donnée : la sidebar est chargée à part, dans un `<Suspense>` (voir ci-dessous). |
+| `GmSidebar` | serveur | Récupère le MJ (`getCurrentUser`) et ses campagnes (`getMyCampaigns`), puis les passe à la sidebar. Sans session valide, il n'affiche rien et ne demande pas les campagnes : c'est la page qui redirige vers la connexion, puisque ses données passent par le DAL (`verifySession`). |
+| `(gm)/loading.tsx` | serveur | L'écran de chargement (`Loader` en overlay), affiché par Next pendant qu'une page MJ charge ses données. |
 | `SidebarShell` | client | La coque (`<aside id="gm-sidebar">`) : elle lit l'état ouvert ou fermé dans `ArcaneContext` et anime l'ouverture. |
 | `Sidebar` et ses blocs | serveur | Le contenu, passé à la coque en `children` : profil, « Reprendre », « Mon atelier ». |
+
+**Chargement et streaming**
+
+Next entoure chaque page d'un `<Suspense>` dont le `fallback` est `loading.tsx` : pendant que la page attend ses données, l'écran de chargement s'affiche. Ce `<Suspense>` est placé **à l'intérieur** du layout : si le layout attendait lui-même des données, rien ne s'afficherait, pas même l'écran de chargement, tant qu'elles ne seraient pas arrivées.
+
+| | Avant | Après |
+|---|---|---|
+| Layout | `await getCurrentUser()` et `await getMyCampaigns()`, puis affichage | Affichage immédiat |
+| Sidebar | Affichée avec le layout | `GmSidebar` dans un `<Suspense>`, affichée dès que ses données arrivent |
+| Écran de chargement | Seulement après les données du layout | Dès le clic |
+
+C'est le **streaming** : le serveur envoie la page en plusieurs morceaux, chacun dès qu'il est prêt. Le `fallback` de la sidebar est une coque vide (`<SidebarShell />`), qui réserve sa place pour que la page ne se décale pas à son arrivée. Le nombre d'appels à l'API ne change pas, grâce à `cache`.
+
+**Limite** : le layout racine (`app/layout.tsx`) attend toujours `getCurrentUser()` pour donner l'utilisateur à `ArcaneProvider`. Ce premier appel à `/auth/me` se fait donc avant tout affichage. Il est court, et le layout MJ et la page le réutilisent. Le rendre non bloquant demanderait de passer une promesse au contexte et de la lire avec `use()` dans les composants client.
 
 Un layout ne peut pas passer de props à sa page : la page des campagnes appelle donc elle aussi `getMyCampaigns`. Les deux appels ne coûtent qu'une requête à l'API, car `getMyCampaigns` et `getSession` sont enveloppées dans `cache` de React (comme `getCampaign`), qui garde le résultat pendant le rendu d'une même requête.
 
