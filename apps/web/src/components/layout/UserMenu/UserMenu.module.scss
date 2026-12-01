@@ -1,0 +1,101 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.user-menu {
+  position: relative;
+
+  &__button {
+    display: flex;
+    align-items: center;
+    gap: $space-md;
+    border: none;
+    border-radius: $radius-pill;
+    background: none;
+    color: var(--text-color-primary);
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 0.2rem solid var(--primary-color);
+      outline-offset: 0.2rem;
+    }
+  }
+
+  &__avatar {
+    border: 0.1rem solid var(--primary-color);
+  }
+
+  &__chevron {
+    color: var(--text-color-secondary);
+    transition: rotate 0.2s ease;
+  }
+
+  &--open &__chevron {
+    rotate: 180deg;
+  }
+
+  &__panel {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(100% + #{$space-sm});
+    inset-inline-end: 0;
+    min-inline-size: 24rem;
+    padding: $space-md;
+    @include box($rounded: true);
+  }
+
+  &__panel-name {
+    font-family: $font-family-title;
+    font-variant: small-caps;
+  }
+
+  &__email {
+    padding-block-end: $space-sm;
+    color: var(--text-color-secondary);
+    font-size: $text-small-size;
+    @include separator(horizontal, after);
+  }
+
+  &__nav {
+    padding-block: $space-xs;
+    @include separator(horizontal, after);
+  }
+
+  &__item {
+    display: block;
+    inline-size: 100%;
+    padding-block: $space-sm;
+    border: none;
+    background: none;
+    color: var(--text-color-primary);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--primary-color);
+    }
+
+    &:focus-visible {
+      outline: 0.2rem solid var(--primary-color);
+      outline-offset: 0.2rem;
+    }
+  }
+
+  &__logout {
+    margin-block-start: $space-xs;
+    color: var(--hostile-color);
+
+    &:hover {
+      color: var(--hostile-color);
+      text-decoration: underline;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &__chevron {
+      transition: none;
+    }
+  }
+}

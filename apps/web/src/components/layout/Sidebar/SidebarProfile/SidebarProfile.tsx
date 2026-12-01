@@ -1,20 +1,13 @@
-import Image from 'next/image';
-
 import type { SidebarProfileProps } from './SidebarProfile.types';
 
-import { getInitial } from '@/lib/format';
+import { Avatar } from '@/components/lib/ui/Avatar/Avatar';
+
 import styles from './SidebarProfile.module.scss';
 
 export function SidebarProfile({ user, campaignCount, inProgressCount }: SidebarProfileProps) {
   return (
     <div className={styles['sidebar-profile']}>
-      <div className={styles['sidebar-profile__avatar']}>
-        {user.avatarUrl ? (
-          <Image src={user.avatarUrl} alt="" width={74} height={74} unoptimized />
-        ) : (
-          <span aria-hidden>{getInitial(user.displayName)}</span>
-        )}
-      </div>
+      <Avatar name={user.displayName} src={user.avatarUrl} size={74} shape="rounded" />
       <div className={styles['sidebar-profile__info']}>
         <p className={styles['sidebar-profile__name']}>{user.displayName}</p>
         <p>Campagnes&nbsp;: {campaignCount}</p>

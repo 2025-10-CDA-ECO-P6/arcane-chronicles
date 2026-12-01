@@ -11,9 +11,6 @@ export function MainNav({ className }: MainNavProps) {
 
   return (
     <nav className={className} aria-label="Navigation principale">
-      <NavLink className="link--text-secondary" href="/">
-        Accueil
-      </NavLink>
       {isAuthenticated ? (
         <NavLink className="link--text-secondary" href="/dashboard/campaigns">
           Tableau de bord

@@ -1,0 +1,30 @@
+@use '@/styles/variables' as *;
+@use '@/styles/functions' as *;
+
+.avatar {
+  display: grid;
+  overflow: hidden;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  background-color: with-alpha(var(--primary-color), 0.15);
+  color: var(--primary-color);
+  font-family: $font-family-title;
+  font-size: calc(var(--avatar-size) * 0.45);
+  line-height: 1;
+
+  &--circle {
+    border-radius: $radius-circle;
+  }
+
+  &--rounded {
+    border-radius: $radius-lg;
+  }
+
+  img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+}

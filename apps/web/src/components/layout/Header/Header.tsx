@@ -1,10 +1,12 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { MainNav } from '@/components/layout/MainNav/MainNav';
+import { UserMenu } from '@/components/layout/UserMenu/UserMenu';
 import { Button } from '@/components/lib/Button/Button';
 
 import { useArcane } from '@/context/ArcaneContext';
@@ -78,15 +80,18 @@ export function Header() {
             handleClick={toggleSidebar}
           />
         )}
-        <p className={styles.header__content__title}>arcane chronicles</p>
+        <Link
+          href="/"
+          className={styles.header__content__home}
+          aria-label="Arcane Chronicles, accueil"
+        >
+          <Image className={styles.header__content__logo} src={logo} alt="" />
+          <span className={styles.header__content__title}>arcane chronicles</span>
+        </Link>
       </div>
       <div className={styles.header__nav_wrapper}>
         <MainNav className={styles.header__nav_wrapper__nav} />
-        <Image
-          className={styles.header__nav_wrapper__logo}
-          src={logo}
-          alt="Arcane Chronicles Logo"
-        />
+        <UserMenu className={styles.header__nav_wrapper__user} />
       </div>
     </header>
   );

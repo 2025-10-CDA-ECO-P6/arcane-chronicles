@@ -29,7 +29,7 @@ describe('MainNav', () => {
     mockSession(false);
     render(<MainNav />);
 
-    expect(screen.getByRole('link', { name: 'Accueil' })).toHaveAttribute('href', '/');
+    expect(screen.queryByRole('link', { name: 'Accueil' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Connexion' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Inscription' })).toHaveAttribute('href', '/register');
     expect(screen.queryByRole('link', { name: 'Tableau de bord' })).not.toBeInTheDocument();

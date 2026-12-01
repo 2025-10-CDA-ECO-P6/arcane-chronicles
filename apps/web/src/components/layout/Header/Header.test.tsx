@@ -9,6 +9,7 @@ const location = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => location.pathname }));
 const sidebar = vi.hoisted(() => ({ isOpen: true, toggle: vi.fn() }));
 
+vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 vi.mock('@/context/ArcaneContext', () => ({
   useArcane: () => ({
     currentUser: null,
@@ -74,6 +75,14 @@ describe('Header', () => {
 
     scrollTo(0);
     expect(header).not.toHaveClass('header--intro');
+  });
+
+  it('links the logo and the title to the home page', () => {
+    render(<Header />);
+
+    const home = screen.getByRole('link', { name: 'Arcane Chronicles, accueil' });
+    expect(home).toHaveAttribute('href', '/');
+    expect(home).toHaveTextContent('arcane chronicles');
   });
 
   it('shows the menu button only in the GM space', () => {

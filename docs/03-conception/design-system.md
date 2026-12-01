@@ -11,7 +11,7 @@ Les fichiers sont rangés **par type** : les variables d'un côté, les fonction
 | `globals.scss` | Point d'entrée, importé par `app/layout.tsx` : charge les couleurs et toutes les classes globales une fois, et pose `*`, `html` et `body` |
 | `variables/` | **Uniquement des variables** : couleurs (variables CSS), breakpoints, espacements, arrondis, typographie, ombres, noms des icônes, réglages des boutons, des boîtes, du conteneur, dégradés des images |
 | `functions/` | **Uniquement des fonctions** : `_global-functions.scss` (`with-alpha()`, `fluid()`, `glow()`), `_layout-functions.scss` (`breakpoint()`), `_overlay-functions.scss` (`fade()`, `fade-edges()`) |
-| `mixins/` | **Uniquement des mixins** : `_global-mixin.scss` (`visually-hidden`, `truncate`) puis un fichier par élément (`_icons-mixin.scss`, `_effects-mixin.scss`, `_buttons-mixin.scss`, `_links-mixin.scss`, `_form-mixin.scss`, `_box-mixin.scss`, `_layout-mixin.scss`, `_overlay-mixin.scss`, `_typography-mixin.scss`) |
+| `mixins/` | **Uniquement des mixins** : `_global-mixin.scss` (`visually-hidden`, `truncate`) puis un fichier par élément (`_icons-mixin.scss`, `_effects-mixin.scss`, `_buttons-mixin.scss`, `_links-mixin.scss`, `_form-mixin.scss`, `_box-mixin.scss`, `_layout-mixin.scss`, `_overlay-mixin.scss`, `_separator-mixin.scss`, `_typography-mixin.scss`) |
 | `animations/` | **Uniquement des mixins d'animation** : chacun écrit une `@keyframes` (`_glow-animation.scss`, `_slide-animation.scss`, `_smoke-animation.scss`), voir [Animations](#animations) |
 | `base/` | **Classes et styles globaux** : `_reset.scss`, `_typography.scss` (balises, `.text-as--h1` à `h6`), `_layout.scss` (`.main-content`), `_utilities.scss` (`.sr-only`, `.truncate`) |
 | `base/lib/` | Classes des éléments d'interface : `_icons.scss`, `_buttons.scss`, `_links.scss`, `_form.scss`, `_box.scss`, `_overlay.scss` (et les éléments à venir) |
@@ -909,8 +909,8 @@ Composants dans `apps/web/src/components/layout/Sidebar/`, affichés par le layo
 |---|---|
 | `SidebarShell` (client) | La coque `<aside id="gm-sidebar" aria-label="Menu de l’espace MJ">` : position, largeur, animation d'ouverture |
 | `Sidebar` | Assemble le profil et les sections |
-| `SidebarProfile` | Avatar du MJ (ou son initiale, en Cinzel cyan, avec `getInitial`), nom en Cinzel, « Campagnes : N » et « En cours : N » |
-| `SidebarSection` | `<section>` nommée par son titre `h2` (Cinzel, orange, petites capitales), séparée de la précédente par un trait |
+| `SidebarProfile` | Avatar du MJ (composant `Avatar`, 74px, coins arrondis), nom en Cinzel souligné d'un trait (mixin `separator`), « Campagnes : N » et « En cours : N » |
+| `SidebarSection` | `<section>` nommée par son titre `h2` (Cinzel, orange, petites capitales), séparée de la précédente par un trait (mixin `separator`) |
 | `SidebarLink` (client) | Lien avec icône, libellé et nombre ; actif (`aria-current="page"`, bordure gauche et fond cyan léger, texte lumineux) sur sa page et les pages en dessous (`/dashboard/campaigns` et `/dashboard/campaigns/:id`) |
 | `ResumeCampaignLink` (`components/campaign/`) | Encadré orange vers une campagne : vignette (image par défaut sans image), titre, « Chapitre X - Y % » (le chapitre en cours et sa progression), barre de progression de toute la campagne, chevron |
 
@@ -925,6 +925,64 @@ Composants dans `apps/web/src/components/layout/Sidebar/`, affichés par le layo
 - Largeur 31rem. Fermée, la coque passe à une largeur de 0 et le panneau glisse vers la gauche (`translate: -100% 0`) en 0,3s, puis devient `visibility: hidden` à la fin du glissement, pour qu'on ne puisse plus y arriver avec Tab. À l'ouverture, il redevient visible tout de suite (délai de la transition de `visibility` à 0 dans un sens, à 0,3s dans l'autre).
 - Avec `prefers-reduced-motion`, l'ouverture et la fermeture sont immédiates.
 - Sous 768px (`until(m)`), la sidebar n'est pas affichée. Elle deviendra un panneau par-dessus la page, ouvert depuis la navigation mobile.
+
+## Header du site
+
+Le header (`components/layout/Header/`) contient, de gauche à droite :
+
+- le bouton d'ouverture de la sidebar, dans l'espace MJ seulement, séparé du reste par un trait vertical ;
+- **le logo et le nom du site, qui forment un seul lien vers l'accueil** (`aria-label="Arcane Chronicles, accueil"`, logo en `alt=""` car le lien est déjà nommé). La navigation n'a donc plus de lien « Accueil » ;
+- la navigation principale (`MainNav`) ;
+- le menu de compte (`UserMenu`), séparé de la navigation par un trait vertical, pour un utilisateur connecté.
+
+Sous 768px, le header n'est pas affiché (navigation mobile à venir). Sur l'accueil, il garde son comportement propre (voir [Classe de page sur `<body>`](#classe-de-page-sur-body)).
+
+## Séparateur (mixin `separator`)
+
+Un trait de séparation entre deux blocs, dessiné par un pseudo-élément (`::before` ou `::after`) **dans le flux** de la mise en page : il prend la place d'un élément, le `gap` du parent l'espace comme les autres, et il s'étire automatiquement sur toute la hauteur ou toute la largeur disponible (`align-self: stretch`). Il n'y a donc ni position ni décalage à régler.
+
+```scss
+@include separator($direction: vertical, $position: after, $color: var(--border-color), $thickness: 0.1rem);
+```
+
+| Paramètre | Valeurs | Effet |
+|---|---|---|
+| `$direction` | `vertical` (par défaut), `horizontal` | Trait vertical (largeur `$thickness`) ou horizontal (hauteur `$thickness`, `display: block`) |
+| `$position` | `after` (par défaut), `before` | Trait après ou avant le contenu de l'élément |
+| `$color` | une couleur, `var(--border-color)` par défaut | Couleur du trait |
+| `$thickness` | une longueur, `0.1rem` par défaut | Épaisseur du trait |
+
+Une autre valeur pour `$direction` ou `$position` fait échouer la compilation (`@error`).
+
+- **Vertical** : l'élément doit être en `display: flex`, pour que le trait soit un élément du flex et prenne sa hauteur. Exemple dans le header : `@include separator(vertical, before);` sur le menu de compte, dont le `gap` espace le trait de l'avatar.
+- **Horizontal** : fonctionne dans un bloc ou un flex en colonne. Le trait occupe toute la largeur ; l'espace avec le contenu vient du `padding` ou du `gap`.
+
+Le mixin écrit une règle imbriquée (`&::after`) : on le place **à la fin du bloc**, après les déclarations, sinon Sass signale des déclarations mélangées (`mixed-decls`).
+
+Utilisé par : le header (bouton de la sidebar, menu de compte), `SidebarProfile` (sous le nom), `SidebarSection` (entre les sections), `UserMenu` (sous l'e-mail et sous les liens).
+
+## Avatar (`Avatar`)
+
+Composant `components/lib/ui/Avatar/` : l'image de l'utilisateur ou, sans image, l'initiale de son nom (`getInitial`, en Cinzel cyan sur fond cyan léger).
+
+| Prop | Rôle |
+|---|---|
+| `name` | Nom dont on affiche l'initiale |
+| `src` | URL de l'image, ou `null` |
+| `size` | Taille en px (largeur et hauteur), convertie en rem dans la variable `--avatar-size` ; l'initiale fait 45 % de cette taille |
+| `shape` | `circle` (par défaut) ou `rounded` (coins arrondis `$radius-lg`) |
+| `className` | Classe en plus, par exemple pour une bordure |
+
+L'image est en `alt=""` et l'initiale en `aria-hidden` : l'avatar est toujours à côté du nom affiché en texte, il ne faut pas le lire deux fois.
+
+## Menu de compte (`UserMenu`)
+
+Composant client `components/layout/UserMenu/`, dans le header, affiché seulement pour un utilisateur connecté.
+
+- **Bouton** : avatar (32px, bordure cyan), nom et chevron, qui pivote à l'ouverture. Natif (`<button>`), avec `aria-expanded` et `aria-controls` vers le panneau.
+- **Panneau** (`hidden` quand il est fermé), en boîte arrondie sous le bouton : nom (Cinzel, petites capitales), e-mail, puis une `<nav aria-label="Mon compte">` avec « Mon profil » et « Paramètres du compte », puis le bouton « Se déconnecter » en rouge (`--hostile-color`). La déconnexion est une action, pas une destination : elle reste hors de la `<nav>`. Une erreur de déconnexion s'affiche sous le bouton (`role="alert"`).
+- **Fermeture** (`useDisclosure`) : nouveau clic sur le bouton, clic à l'extérieur, clic sur un lien, ou Échap, qui rend aussi le focus au bouton.
+- Avec `prefers-reduced-motion`, le chevron pivote sans transition.
 
 ## Boîtes
 

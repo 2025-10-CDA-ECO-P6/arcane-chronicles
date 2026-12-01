@@ -1,11 +1,12 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .sidebar-section {
   display: flex;
   flex-direction: column;
   gap: $space-sm;
   padding-block-start: $space-md;
-  border-block-start: 0.1rem solid var(--border-color);
+  @include separator(horizontal, before);
 
   &__title {
     color: var(--secondary-color);
