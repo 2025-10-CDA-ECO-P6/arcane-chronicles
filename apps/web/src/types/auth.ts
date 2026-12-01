@@ -14,3 +14,17 @@ export interface RegisterValues extends RegisterInput {
 export type AuthField = keyof LoginInput | keyof RegisterValues;
 
 export type AuthFieldErrors = Partial<Record<AuthField, string>>;
+
+export type LoginFailure = 'invalid-credentials' | 'rate-limited' | 'unknown';
+
+export type LoginResult =
+  | { ok: true; user: AuthUser }
+  | { ok: false; reason: LoginFailure; retryAfter?: number };
+
+export type RegisterFailure = 'email-taken' | 'rate-limited' | 'unknown';
+
+export type RegisterResult = { ok: true; user: AuthUser } | { ok: false; reason: RegisterFailure };
+
+export interface LogoutResult {
+  ok: boolean;
+}

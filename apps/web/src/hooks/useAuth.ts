@@ -8,11 +8,18 @@ import {
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { useArcane } from '@/context/ArcaneContext';
-import { ApiError, apiFetch } from '@/lib/api/client';
-import type { AuthField, AuthFieldErrors, AuthUser, RegisterValues } from '@/types/auth';
+import type {
+  AuthField,
+  AuthFieldErrors,
+  LoginFailure,
+  RegisterFailure,
+  RegisterValues,
+} from '@/types/auth';
 
-const DEFAULT_REDIRECT = '/dashboard/campaigns';
+import { useArcane } from '@/context/ArcaneContext';
+import * as authService from '@/lib/services/auth';
+import { DEFAULT_REDIRECT, getSafeRedirect } from '@/lib/utils/redirect';
+
 const LOCK_STORAGE_KEY = 'arcane-chronicles:login-locked-until';
 
 const LOGIN_FIELD_MESSAGES: AuthFieldErrors = {
@@ -34,46 +41,16 @@ const toFieldErrors = (issues: { path: PropertyKey[] }[], messages: AuthFieldErr
     return messages[field] ? { ...errors, [field]: messages[field] } : errors;
   }, {});
 
-const getSafeRedirect = (redirectTo?: string) => {
-  if (!redirectTo?.startsWith('/')) {
-    return DEFAULT_REDIRECT;
-  }
-
-  try {
-    const { origin } = window.location;
-    const url = new URL(redirectTo, origin);
-    return url.origin === origin ? `${url.pathname}${url.search}${url.hash}` : DEFAULT_REDIRECT;
-  } catch {
-    return DEFAULT_REDIRECT;
-  }
+const LOGIN_ERROR_MESSAGES: Record<LoginFailure, string> = {
+  'invalid-credentials': 'Email ou mot de passe incorrect',
+  'rate-limited': 'Trop de tentatives de connexion, réessayez plus tard',
+  unknown: 'Une erreur est survenue, réessayez plus tard',
 };
 
-const getLoginErrorMessage = (error: unknown) => {
-  if (error instanceof ApiError && error.status === 401) {
-    return 'Email ou mot de passe incorrect';
-  }
-  if (error instanceof ApiError && error.status === 429) {
-    return 'Trop de tentatives de connexion, réessayez plus tard';
-  }
-  return 'Une erreur est survenue, réessayez plus tard';
-};
-
-const getRegisterErrorMessage = (error: unknown) => {
-  if (error instanceof ApiError && error.status === 409) {
-    return 'Un compte existe déjà avec cet e-mail';
-  }
-  if (error instanceof ApiError && error.status === 429) {
-    return "Trop de tentatives d'inscription, réessayez plus tard";
-  }
-  return 'Une erreur est survenue, réessayez plus tard';
-};
-
-const getRetryAfterSeconds = (error: unknown) => {
-  if (!(error instanceof ApiError) || error.status !== 429) {
-    return undefined;
-  }
-  const retryAfter = (error.data as { retryAfter?: unknown } | null)?.retryAfter;
-  return typeof retryAfter === 'number' && retryAfter > 0 ? retryAfter : undefined;
+const REGISTER_ERROR_MESSAGES: Record<RegisterFailure, string> = {
+  'email-taken': 'Un compte existe déjà avec cet e-mail',
+  'rate-limited': "Trop de tentatives d'inscription, réessayez plus tard",
+  unknown: 'Une erreur est survenue, réessayez plus tard',
 };
 
 const readLockedUntil = () => {
@@ -157,25 +134,25 @@ export function useAuth() {
     setFieldErrors({});
     setIsLoading(true);
 
-    try {
-      const user = await apiFetch.post<AuthUser>('/auth/login', result.data);
-      handleUser(user);
-      router.push(getSafeRedirect(redirectTo));
+    const response = await authService.login(result.data);
+
+    if (response.ok) {
+      handleUser(response.user);
+      router.push(getSafeRedirect(redirectTo, window.location.origin));
       router.refresh();
-      return user;
-    } catch (loginError) {
-      const retryAfter = getRetryAfterSeconds(loginError);
-      if (retryAfter) {
-        const until = Date.now() + retryAfter * 1000;
-        setLockedUntil(until);
-        storeLockedUntil(until);
-      } else {
-        setError(getLoginErrorMessage(loginError));
-        setHasInvalidCredentials(loginError instanceof ApiError && loginError.status === 401);
-      }
-      setIsLoading(false);
-      return null;
+      return response.user;
     }
+
+    if (response.retryAfter) {
+      const until = Date.now() + response.retryAfter * 1000;
+      setLockedUntil(until);
+      storeLockedUntil(until);
+    } else {
+      setError(LOGIN_ERROR_MESSAGES[response.reason]);
+      setHasInvalidCredentials(response.reason === 'invalid-credentials');
+    }
+    setIsLoading(false);
+    return null;
   };
 
   const register = async ({ passwordConfirmation, ...registration }: RegisterValues) => {
@@ -199,25 +176,26 @@ export function useAuth() {
     setFieldErrors({});
     setIsLoading(true);
 
-    try {
-      const user = await apiFetch.post<AuthUser>('/auth/register', result.data);
-      handleUser(user);
+    const response = await authService.register(result.data);
+
+    if (response.ok) {
+      handleUser(response.user);
       router.push(DEFAULT_REDIRECT);
       router.refresh();
-      return user;
-    } catch (registerError) {
-      setError(getRegisterErrorMessage(registerError));
-      setIsLoading(false);
-      return null;
+      return response.user;
     }
+
+    setError(REGISTER_ERROR_MESSAGES[response.reason]);
+    setIsLoading(false);
+    return null;
   };
 
   const logout = async () => {
     setError(undefined);
 
-    try {
-      await apiFetch.post('/auth/logout');
-    } catch {
+    const response = await authService.logout();
+
+    if (!response.ok) {
       setError('La déconnexion a échoué, réessayez plus tard');
       return false;
     }
