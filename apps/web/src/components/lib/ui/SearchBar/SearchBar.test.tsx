@@ -1,7 +1,13 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { useRouter } from 'next/navigation';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SearchBar } from './SearchBar';
+
+vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <img alt={alt} /> }));
+vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
+
+const push = vi.fn();
 
 const renderSearchBar = (params = {}) =>
   render(
@@ -14,6 +20,11 @@ const renderSearchBar = (params = {}) =>
   );
 
 describe('SearchBar', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(useRouter).mockReturnValue({ push } as unknown as ReturnType<typeof useRouter>);
+  });
+
   it('is a search landmark with a labelled search field', () => {
     const { container } = renderSearchBar();
 
@@ -76,5 +87,24 @@ describe('SearchBar', () => {
 
     expect(container.querySelector('search')).not.toHaveClass('search-bar--open');
     expect(button).toHaveFocus();
+  });
+
+  it('searches without reloading the page and keeps the other parameters', () => {
+    const { container } = renderSearchBar({ search: 'dragon', status: 'NEW' });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '  liche ' } });
+
+    expect(fireEvent.submit(container.querySelector('form') as HTMLFormElement)).toBe(false);
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?search=liche&status=NEW', {
+      scroll: false,
+    });
+  });
+
+  it('removes the search from the address when the field is sent empty', () => {
+    const { container } = renderSearchBar({ search: 'dragon', status: 'NEW' });
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: '' } });
+
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+
+    expect(push).toHaveBeenCalledWith('/dashboard/campaigns?status=NEW', { scroll: false });
   });
 });

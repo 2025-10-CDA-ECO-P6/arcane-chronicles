@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FilterSelect } from './FilterSelect';
 
+vi.mock('next/image', () => ({ default: ({ alt }: { alt: string }) => <img alt={alt} /> }));
 vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
 
 const push = vi.fn();
