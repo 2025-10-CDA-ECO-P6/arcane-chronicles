@@ -1,4 +1,6 @@
-export const DEFAULT_REDIRECT = '/dashboard/campaigns';
+import { ROUTES } from '@/lib/config/routes';
+
+export const DEFAULT_REDIRECT = ROUTES.campaigns;
 
 export const getSafeRedirect = (redirectTo: string | undefined, origin: string) => {
   if (!redirectTo?.startsWith('/')) {

@@ -9,6 +9,7 @@ import { FilterToolbar } from '@/components/lib/toolbar/FilterToolbar/FilterTool
 import { SearchBar } from '@/components/lib/ui/SearchBar/SearchBar';
 
 import { CAMPAIGN_STATUS_DISPLAY } from '@/components/campaign/campaignStatus';
+import { ROUTES } from '@/lib/config/routes';
 import { getMyCampaigns } from '@/lib/data/campaigns';
 import { matchesSearch } from '@/lib/utils/search';
 import { getParam } from '@/lib/utils/searchParams';
@@ -17,8 +18,6 @@ import styles from './page.module.scss';
 export const metadata: Metadata = {
   title: 'Tableau de bord | Arcane Chronicles',
 };
-
-const PAGE_PATH = '/dashboard/campaigns';
 
 interface DashboardPageProps {
   searchParams: Promise<SearchParams>;
@@ -50,13 +49,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           name="status"
           options={statusOptions}
           allCount={searched.length}
-          pathname={PAGE_PATH}
+          pathname={ROUTES.campaigns}
           params={params}
         >
           <SearchBar
             label="Rechercher une campagne"
             name="search"
-            pathname={PAGE_PATH}
+            pathname={ROUTES.campaigns}
             params={params}
             placeholder="Rechercher une campagne"
           />

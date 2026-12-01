@@ -1,9 +1,11 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
+import { ROUTES } from '@/lib/config/routes';
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 export async function GET(request: NextRequest) {
-  const loginUrl = new URL('/login', request.nextUrl);
+  const loginUrl = new URL(ROUTES.login, request.nextUrl);
   const redirectTo = request.nextUrl.searchParams.get('redirect');
 
   if (redirectTo) {

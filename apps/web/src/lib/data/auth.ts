@@ -7,6 +7,7 @@ import type { AuthUser } from '@/types/auth';
 
 import { ApiError } from '@/lib/api/client';
 import { getSessionToken, serverGet } from '@/lib/api/server';
+import { ROUTES } from '@/lib/config/routes';
 
 type Session =
   | { user: AuthUser; status: 'accepted' }
@@ -39,5 +40,5 @@ export const verifySession = async (): Promise<AuthUser> => {
     throw new Error('The session could not be checked, the API is unavailable');
   }
 
-  redirect(session.status === 'rejected' ? '/session-expired' : '/login');
+  redirect(session.status === 'rejected' ? ROUTES.sessionExpired : ROUTES.login);
 };

@@ -2,6 +2,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
 import { useArcane } from '@/context/ArcaneContext';
+import { ROUTES } from '@/lib/config/routes';
 import { LOGOUT_ERROR_MESSAGE } from '@/lib/messages/auth';
 import * as authService from '@/lib/services/auth';
 
@@ -21,7 +22,7 @@ export function useLogout() {
     }
 
     handleUser(null);
-    router.push('/login');
+    router.push(ROUTES.login);
     router.refresh();
     return true;
   };

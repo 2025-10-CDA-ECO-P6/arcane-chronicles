@@ -5,6 +5,7 @@ import type { MainNavProps } from './MainNav.types';
 import { NavLink } from '@/components/lib/NavLink/NavLink';
 
 import { useArcane } from '@/context/ArcaneContext';
+import { ROUTES } from '@/lib/config/routes';
 
 export function MainNav({ className }: MainNavProps) {
   const { isAuthenticated } = useArcane();
@@ -12,15 +13,15 @@ export function MainNav({ className }: MainNavProps) {
   return (
     <nav className={className} aria-label="Navigation principale">
       {isAuthenticated ? (
-        <NavLink className="link--text-secondary" href="/dashboard/campaigns">
+        <NavLink className="link--text-secondary" href={ROUTES.campaigns}>
           Tableau de bord
         </NavLink>
       ) : (
         <>
-          <NavLink className="link--text-secondary" href="/login">
+          <NavLink className="link--text-secondary" href={ROUTES.login}>
             Connexion
           </NavLink>
-          <NavLink className="link--text-secondary" href="/register">
+          <NavLink className="link--text-secondary" href={ROUTES.register}>
             Inscription
           </NavLink>
         </>

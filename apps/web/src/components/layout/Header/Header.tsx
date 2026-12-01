@@ -10,6 +10,7 @@ import { UserMenu } from '@/components/layout/UserMenu/UserMenu';
 import { Button } from '@/components/lib/Button/Button';
 
 import { useArcane } from '@/context/ArcaneContext';
+import { ROUTES } from '@/lib/config/routes';
 import logo from '@/assets/images/logo-emblem.webp';
 import styles from './Header.module.scss';
 
@@ -21,7 +22,7 @@ export function Header() {
   const [hasScrolled, setHasScrolled] = useState(false);
 
   const { isSidebarOpen, toggleSidebar } = useArcane();
-  const isGmSpace = usePathname().startsWith('/dashboard');
+  const isGmSpace = usePathname().startsWith(ROUTES.gmSpace);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -81,7 +82,7 @@ export function Header() {
           />
         )}
         <Link
-          href="/"
+          href={ROUTES.home}
           className={styles.header__content__home}
           aria-label="Arcane Chronicles, accueil"
         >

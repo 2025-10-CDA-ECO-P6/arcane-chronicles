@@ -65,7 +65,7 @@ arcane-chronicles/
 │   │       │   ├── services/ # actions côté client : connexion, inscription, déconnexion (auth.ts)
 │   │       │   ├── messages/ # textes affichés à l'utilisateur, par domaine (auth.ts)
 │   │       │   ├── utils/    # fonctions pures : formats, recherche, paramètres d'adresse, règles du mot de passe, classe de page, redirection sûre, erreurs de champ, campagnes à reprendre
-│   │       │   └── config/   # polices (next/font), cookie de la sidebar
+│   │       │   └── config/   # polices (next/font), cookie de la sidebar, chemins des pages (routes.ts : ROUTES, seule source des adresses utilisées par les liens, les redirections et le proxy)
 │   │       └── styles/       # design system : variables, mixins, animations, classes globales
 │   └── api/                  # Express + Socket.io
 │       ├── Dockerfile
